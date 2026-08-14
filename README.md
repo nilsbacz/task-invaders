@@ -105,3 +105,8 @@ docker compose up -d --build
     docker compose exec php php bin/console doctrine:database:create
     docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction 
     ```
+
+- **Build frontend assets**
+    ```bash
+    docker compose exec php php bin/console asset-map:compile
+    ```
