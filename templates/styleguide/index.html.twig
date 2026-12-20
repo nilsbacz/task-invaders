@@ -166,6 +166,78 @@
         </div>
     </section>
 
+    <section class="styleguide-section" id="playfield">
+        <div class="section-heading">
+            <p class="eyebrow">Playfield</p>
+            <h2>Lane and invader states</h2>
+        </div>
+        <div class="playfield-board" style="--lane-count: 3; min-height: 20rem;">
+            <article class="playfield-lane">
+                <div class="playfield-lane__header">
+                    <div>
+                        <p class="eyebrow mb-1">Lane 1</p>
+                        <h2>Health</h2>
+                    </div>
+                </div>
+                <div class="playfield-lane__track">
+                    <div class="playfield-lane__spawn" aria-hidden="true"></div>
+                    <div class="playfield-lane__base" aria-hidden="true"></div>
+                    <div class="playfield-task-group" style="--task-y: 32%;">
+                        <button class="task-invader task-invader--green" type="button" style="--task-x: 0;">
+                            <span class="task-invader__dummy" aria-hidden="true"></span>
+                            <span class="task-invader__title">Run</span>
+                            <span class="task-invader__time">42m left</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+            <article class="playfield-lane">
+                <div class="playfield-lane__header">
+                    <div>
+                        <p class="eyebrow mb-1">Lane 2</p>
+                        <h2>Household</h2>
+                    </div>
+                </div>
+                <div class="playfield-lane__track">
+                    <div class="playfield-lane__spawn" aria-hidden="true"></div>
+                    <div class="playfield-lane__base" aria-hidden="true"></div>
+                    <div class="playfield-task-group" style="--task-y: 58%;">
+                        <button class="task-invader task-invader--yellow" type="button" style="--task-x: -17px;">
+                            <span class="task-invader__dummy" aria-hidden="true"></span>
+                            <span class="task-invader__shield" aria-label="Shielded"></span>
+                            <span class="task-invader__title">Clean</span>
+                            <span class="task-invader__time">18m left</span>
+                        </button>
+                        <button class="task-invader task-invader--yellow" type="button" style="--task-x: 17px;">
+                            <span class="task-invader__dummy" aria-hidden="true"></span>
+                            <span class="task-invader__title">Dishes</span>
+                            <span class="task-invader__time">20m left</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+            <article class="playfield-lane">
+                <div class="playfield-lane__header">
+                    <div>
+                        <p class="eyebrow mb-1">Lane 3</p>
+                        <h2>Admin</h2>
+                    </div>
+                </div>
+                <div class="playfield-lane__track">
+                    <div class="playfield-lane__spawn" aria-hidden="true"></div>
+                    <div class="playfield-lane__base" aria-hidden="true"></div>
+                    <div class="playfield-task-group" style="--task-y: 90%;">
+                        <button class="task-invader task-invader--red task-invader--at-base" type="button" style="--task-x: 0;">
+                            <span class="task-invader__dummy" aria-hidden="true"></span>
+                            <span class="task-invader__title">Bills</span>
+                            <span class="task-invader__time">5m overdue</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
     <section class="styleguide-section" id="cards">
         <div class="section-heading">
             <p class="eyebrow">Cards</p>

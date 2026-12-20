@@ -1,0 +1,225 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Service;
+
+use App\Board\Domain\Board;
+use App\Board\Domain\BoardRow;
+use App\Entity\Task;
+use App\Enum\TaskRiskLevel;
+use App\Service\BoardPlayfieldBuilder;
+use App\Service\BoardPlayfieldData;
+use App\Service\BoardPlayfieldLane;
+use App\Service\BoardPlayfieldRiskState;
+use App\Service\BoardPlayfieldTask;
+use App\Service\BoardPlayfieldTaskGroup;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(BoardPlayfieldBuilder::class)]
+#[UsesClass(Board::class)]
+#[UsesClass(BoardRow::class)]
+#[UsesClass(BoardPlayfieldData::class)]
+#[UsesClass(BoardPlayfieldLane::class)]
+#[UsesClass(BoardPlayfieldRiskState::class)]
+#[UsesClass(BoardPlayfieldTask::class)]
+#[UsesClass(BoardPlayfieldTaskGroup::class)]
+#[UsesClass(Task::class)]
+#[UsesClass(TaskRiskLevel::class)]
+final class BoardPlayfieldBuilderTest extends TestCase
+{
+    #[Test]
+    public function itPositionsTaskByElapsedSpawnToBasePercentage(): void
+    {
+        // Arrange
+        $board = $this->createBoardWithTask(
+            $this->createTask(7, 'Workout', TaskRiskLevel::YELLOW, '2026-08-14T12:00:00+00:00', 60)
+        );
+        $builder = new BoardPlayfieldBuilder();
+
+        // Act
+        $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T12:30:00+00:00'));
+        $task = $this->firstTask($playfield);
+
+        // Assert
+        self::assertSame(50, $task->progressPercent);
+        self::assertSame(49, $task->topPercent);
+        self::assertSame('30m left', $task->timeLabel);
+        self::assertSame(BoardPlayfieldRiskState::YELLOW, $task->riskState);
+        self::assertFalse($playfield->hasFocusedTask());
+    }
+
+    #[Test]
+    public function itExcludesTasksThatHaveNotSpawnedYet(): void
+    {
+        // Arrange
+        $board = $this->createBoardWithTask(
+            $this->createTask(7, 'Workout', TaskRiskLevel::GREEN, '2026-08-14T13:00:00+00:00', 60)
+        );
+        $builder = new BoardPlayfieldBuilder();
+
+        // Act
+        $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T12:30:00+00:00'));
+        $lane = $playfield->lanes()[0];
+
+        // Assert
+        self::assertSame([], $lane->taskGroups());
+    }
+
+    #[Test]
+    public function itRendersGreenTasksOnTheirCurrentVirtualCycleWithoutPersistingSpawnDate(): void
+    {
+        // Arrange
+        $task = $this->createTask(7, 'Workout', TaskRiskLevel::GREEN, '2026-08-14T12:00:00+00:00', 60);
+        $task->setSpawnsEvery(60);
+        $board = $this->createBoardWithTask($task);
+        $builder = new BoardPlayfieldBuilder();
+
+        // Act
+        $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T13:30:00+00:00'));
+        $playfieldTask = $this->firstTask($playfield);
+
+        // Assert
+        self::assertSame(50, $playfieldTask->progressPercent);
+        self::assertSame('30m left', $playfieldTask->timeLabel);
+        self::assertSame('2026-08-14T12:00:00+00:00', $task->getSpawnDate()->format(DATE_ATOM));
+        self::assertFalse($playfield->hasFocusedTask());
+    }
+
+    #[Test]
+    public function itExcludesGreenTasksBetweenBaseReachAndNextVirtualSpawn(): void
+    {
+        // Arrange
+        $task = $this->createTask(7, 'Workout', TaskRiskLevel::GREEN, '2026-08-14T12:00:00+00:00', 30);
+        $task->setSpawnsEvery(60);
+        $board = $this->createBoardWithTask($task);
+        $builder = new BoardPlayfieldBuilder();
+
+        // Act
+        $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T12:45:00+00:00'));
+        $lane = $playfield->lanes()[0];
+
+        // Assert
+        self::assertSame([], $lane->taskGroups());
+    }
+
+    #[Test]
+    public function itEscalatesYellowTasksAfterTenPercentExtraLifetimeAtTheBase(): void
+    {
+        // Arrange
+        $board = $this->createBoardWithTask(
+            $this->createTask(7, 'Workout', TaskRiskLevel::YELLOW, '2026-08-14T12:00:00+00:00', 100)
+        );
+        $builder = new BoardPlayfieldBuilder();
+
+        // Act
+        $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T13:51:00+00:00'));
+        $task = $this->firstTask($playfield);
+
+        // Assert
+        self::assertSame(BoardPlayfieldRiskState::RED, $task->riskState);
+        self::assertTrue($task->blocksBoard);
+        self::assertSame($task, $playfield->focusedTask);
+    }
+
+    #[Test]
+    public function itSelectsEarliestBlockingTaskAndNewestTaskOnExactTie(): void
+    {
+        // Arrange
+        $oldestBase = $this->createTask(3, 'Oldest', TaskRiskLevel::RED, '2026-08-14T11:00:00+00:00', 60);
+        $sameBaseOlder = $this->createTask(7, 'Same older', TaskRiskLevel::RED, '2026-08-14T12:00:00+00:00', 60);
+        $sameBaseNewer = $this->createTask(11, 'Same newer', TaskRiskLevel::RED, '2026-08-14T12:00:00+00:00', 60);
+        $board = $this->createBoardWithTask($sameBaseOlder, $sameBaseNewer, $oldestBase);
+        $builder = new BoardPlayfieldBuilder();
+
+        // Act
+        $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T14:00:00+00:00'));
+
+        // Assert
+        self::assertSame(3, $playfield->focusedTask?->id);
+
+        // Arrange
+        $tieBoard = $this->createBoardWithTask($sameBaseOlder, $sameBaseNewer);
+
+        // Act
+        $tiePlayfield = $builder->build($tieBoard, new DateTimeImmutable('2026-08-14T14:00:00+00:00'));
+
+        // Assert
+        self::assertSame(11, $tiePlayfield->focusedTask?->id);
+    }
+
+    #[Test]
+    public function itHandlesZeroLifetimeTasksWithoutDivisionErrors(): void
+    {
+        // Arrange
+        $board = $this->createBoardWithTask(
+            $this->createTask(7, 'Immediate', TaskRiskLevel::RED, '2026-08-14T12:00:00+00:00', 0)
+        );
+        $builder = new BoardPlayfieldBuilder();
+
+        // Act
+        $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T12:00:00+00:00'));
+        $task = $this->firstTask($playfield);
+
+        // Assert
+        self::assertSame(100, $task->progressPercent);
+        self::assertSame(90, $task->topPercent);
+        self::assertTrue($task->blocksBoard);
+    }
+
+    private function createBoardWithTask(Task ...$tasks): Board
+    {
+        $board = new Board();
+        $board->setTitle('Test Board');
+        $board->setIsTurretMode(false);
+
+        $row = new BoardRow();
+        $this->setId($row, 5);
+        $row->setTitle('Sports');
+        $row->setRowNumber(1);
+        $board->addBoardRow($row);
+
+        foreach ($tasks as $task) {
+            $row->addTask($task);
+        }
+
+        return $board;
+    }
+
+    private function createTask(
+        int $id,
+        string $title,
+        TaskRiskLevel $riskLevel,
+        string $spawnDate,
+        int $reachesBaseIn,
+    ): Task {
+        $task = new Task();
+        $this->setId($task, $id);
+        $task->setTitle($title);
+        $task->setRiskLevel($riskLevel);
+        $task->setSpawnDate(new DateTimeImmutable($spawnDate));
+        $task->setRespawnsIn(10);
+        $task->setSpawnsEvery(0);
+        $task->setReachesBaseIn($reachesBaseIn);
+        $task->setHasShield(false);
+        $task->setRespawnImmediatelyAfterDeath(false);
+        $task->setSpeedFactor(0);
+
+        return $task;
+    }
+
+    private function firstTask(BoardPlayfieldData $playfield): BoardPlayfieldTask
+    {
+        return $playfield->lanes()[0]->taskGroups()[0]->tasks()[0];
+    }
+
+    private function setId(object $object, int $id): void
+    {
+        $reflection = new \ReflectionProperty($object, 'id');
+        $reflection->setValue($object, $id);
+    }
+}

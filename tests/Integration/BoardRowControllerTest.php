@@ -12,6 +12,12 @@ use App\Entity\Task;
 use App\Enum\TaskRiskLevel;
 use App\Service\BoardDetailFormErrors;
 use App\Service\BoardDetailPageRenderer;
+use App\Service\BoardPlayfieldBuilder;
+use App\Service\BoardPlayfieldData;
+use App\Service\BoardPlayfieldLane;
+use App\Service\BoardPlayfieldRiskState;
+use App\Service\BoardPlayfieldTask;
+use App\Service\BoardPlayfieldTaskGroup;
 use App\Service\BoardRowCreator;
 use App\Service\BoardRowDeleter;
 use App\Service\BoardRowFormFactory;
@@ -27,6 +33,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[CoversClass(BoardRowController::class)]
 #[UsesClass(BoardDetailFormErrors::class)]
 #[UsesClass(BoardDetailPageRenderer::class)]
+#[UsesClass(BoardPlayfieldBuilder::class)]
+#[UsesClass(BoardPlayfieldData::class)]
+#[UsesClass(BoardPlayfieldLane::class)]
+#[UsesClass(BoardPlayfieldRiskState::class)]
+#[UsesClass(BoardPlayfieldTask::class)]
+#[UsesClass(BoardPlayfieldTaskGroup::class)]
 #[UsesClass(BoardRowCreator::class)]
 #[UsesClass(BoardRowDeleter::class)]
 #[UsesClass(BoardRowFormFactory::class)]

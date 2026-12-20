@@ -9,6 +9,12 @@ use App\Board\UI\Http\BoardController;
 use App\Entity\Task;
 use App\Enum\TaskRiskLevel;
 use App\Service\BoardDetailPageRenderer;
+use App\Service\BoardPlayfieldBuilder;
+use App\Service\BoardPlayfieldData;
+use App\Service\BoardPlayfieldLane;
+use App\Service\BoardPlayfieldRiskState;
+use App\Service\BoardPlayfieldTask;
+use App\Service\BoardPlayfieldTaskGroup;
 use App\Service\BoardRowFormFactory;
 use App\Service\TaskFormFactory;
 use App\Service\TaskShootFormFactory;
@@ -19,6 +25,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 #[CoversClass(BoardController::class)]
 #[UsesClass(BoardDetailPageRenderer::class)]
+#[UsesClass(BoardPlayfieldBuilder::class)]
+#[UsesClass(BoardPlayfieldData::class)]
+#[UsesClass(BoardPlayfieldLane::class)]
+#[UsesClass(BoardPlayfieldRiskState::class)]
+#[UsesClass(BoardPlayfieldTask::class)]
+#[UsesClass(BoardPlayfieldTaskGroup::class)]
 #[UsesClass(BoardRowFormFactory::class)]
 #[UsesClass(TaskFormFactory::class)]
 #[UsesClass(TaskShootFormFactory::class)]
@@ -54,6 +66,7 @@ final class BoardControllerTest extends AbstractDatabaseWebTestCase
         // Assert
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Show Board');
+        self::assertSelectorExists('[data-board-playfield]');
         self::assertSelectorTextContains('main', 'Sports');
         self::assertSelectorTextContains('main', 'Workout');
         self::assertSelectorExists('form[name="board_row_create"]');

@@ -12,6 +12,12 @@ use App\Entity\Task;
 use App\Enum\TaskRiskLevel;
 use App\Service\BoardDetailFormErrors;
 use App\Service\BoardDetailPageRenderer;
+use App\Service\BoardPlayfieldBuilder;
+use App\Service\BoardPlayfieldData;
+use App\Service\BoardPlayfieldLane;
+use App\Service\BoardPlayfieldRiskState;
+use App\Service\BoardPlayfieldTask;
+use App\Service\BoardPlayfieldTaskGroup;
 use App\Service\BoardRowFormFactory;
 use App\Service\TaskCreator;
 use App\Service\TaskFormFactory;
@@ -31,6 +37,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[CoversClass(BoardTaskController::class)]
 #[UsesClass(BoardDetailFormErrors::class)]
 #[UsesClass(BoardDetailPageRenderer::class)]
+#[UsesClass(BoardPlayfieldBuilder::class)]
+#[UsesClass(BoardPlayfieldData::class)]
+#[UsesClass(BoardPlayfieldLane::class)]
+#[UsesClass(BoardPlayfieldRiskState::class)]
+#[UsesClass(BoardPlayfieldTask::class)]
+#[UsesClass(BoardPlayfieldTaskGroup::class)]
 #[UsesClass(BoardRowFormFactory::class)]
 #[UsesClass(CreateTask::class)]
 #[UsesClass(TaskCreator::class)]
@@ -214,7 +226,8 @@ final class BoardTaskControllerTest extends AbstractDatabaseWebTestCase
 
         // Assert
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('main', 'Mop the floor');
+        self::assertSelectorTextContains('main', 'Task respawned.');
+        self::assertSelectorTextNotContains('main', 'Mop the floor');
 
         $this->entityManager->clear();
         $updatedTask = $this->entityManager->getRepository(Task::class)->find($taskId);

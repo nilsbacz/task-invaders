@@ -1,7 +1,5 @@
 # Roadmap
 
-This is a lightweight checklist for personal planning. No timelines required.
-
 ## Basic Frontend Design
 
 - [x] Style/script assets
