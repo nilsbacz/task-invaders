@@ -30,7 +30,7 @@ The implementation may still use row-oriented names where they already exist, bu
 
 The board detail page should become the active playfield, replacing the current form-heavy board structure view.
 
-The playfield should make task pressure spatial. Each lane is shown as a vertical field. Tasks spawn near the top and move downward toward the base as time passes. A task's vertical position is calculated from the percentage of time elapsed between its spawn time and base time. The lower a task appears, the closer it is to needing attention.
+The playfield should make task pressure spatial. Each lane is shown as a vertical field with its own time scale. The top represents the longest configured spawn-to-base duration among tasks eligible for the lane, including tasks awaiting their next spawn. The base represents zero time remaining. Every visible task is positioned by the time remaining until it reaches the base, so a lower position means an earlier deadline within that lane. Countdown labels show the time remaining when comparing tasks across lanes.
 
 The top of the board should stay compact: board breadcrumb, board title, a short expandable board description, and a lane add action. Board setup should remain available, but it should not dominate the normal board view.
 

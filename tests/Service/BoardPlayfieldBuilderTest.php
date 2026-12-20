@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 final class BoardPlayfieldBuilderTest extends TestCase
 {
     #[Test]
-    public function itPositionsTaskByElapsedSpawnToBasePercentage(): void
+    public function itMovesTheLongestTaskDownAsItsRemainingTimeDecreases(): void
     {
         // Arrange
         $board = $this->createBoardWithTask(
@@ -51,6 +51,54 @@ final class BoardPlayfieldBuilderTest extends TestCase
         self::assertSame('30m left', $task->timeLabel);
         self::assertSame(BoardPlayfieldRiskState::YELLOW, $task->riskState);
         self::assertFalse($playfield->hasFocusedTask());
+    }
+
+    #[Test]
+    public function itPositionsTasksByRemainingTimeOnTheirOwnLaneScale(): void
+    {
+        // Arrange
+        $spawnDate = '2026-08-14T12:00:00+00:00';
+        $run = $this->createTask(7, 'Running', TaskRiskLevel::GREEN, $spawnDate, 48 * 60);
+        $workout = $this->createTask(8, 'Workout', TaskRiskLevel::YELLOW, $spawnDate, 24 * 60);
+        $otherTask = $this->createTask(9, 'Reading', TaskRiskLevel::GREEN, $spawnDate, 24 * 60);
+        $board = $this->createBoardWithTask($workout, $run);
+        $otherLane = (new BoardRow())->setTitle('Reading')->setRowNumber(2)->addTask($otherTask);
+        $board->addBoardRow($otherLane);
+        $builder = new BoardPlayfieldBuilder();
+
+        // Act
+        $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T12:30:00+00:00'));
+        $sportsGroups = $playfield->lanes()[0]->taskGroups();
+        $readingGroups = $playfield->lanes()[1]->taskGroups();
+
+        // Assert
+        self::assertCount(2, $sportsGroups);
+        self::assertSame('Running', $sportsGroups[0]->tasks()[0]->title);
+        self::assertSame(9, $sportsGroups[0]->topPercent);
+        self::assertSame('Workout', $sportsGroups[1]->tasks()[0]->title);
+        self::assertSame(50, $sportsGroups[1]->topPercent);
+        self::assertSame(10, $readingGroups[0]->topPercent);
+    }
+
+    #[Test]
+    public function itUsesUpcomingTasksAndExcludesCompletedOneTimeTasksFromTheScale(): void
+    {
+        // Arrange
+        $workout = $this->createTask(7, 'Workout', TaskRiskLevel::YELLOW, '2026-08-14T12:00:00+00:00', 60);
+        $upcoming = $this->createTask(8, 'Running', TaskRiskLevel::GREEN, '2026-08-14T13:00:00+00:00', 120);
+        $completed = $this->createTask(9, 'Finished', TaskRiskLevel::GREEN, '2026-08-14T12:00:00+00:00', 240);
+        $completed->complete(new DateTimeImmutable('2026-08-14T12:15:00+00:00'));
+        $board = $this->createBoardWithTask($workout, $upcoming, $completed);
+        $builder = new BoardPlayfieldBuilder();
+
+        // Act
+        $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T12:30:00+00:00'));
+        $groups = $playfield->lanes()[0]->taskGroups();
+
+        // Assert
+        self::assertCount(1, $groups);
+        self::assertCount(1, $groups[0]->tasks());
+        self::assertSame(70, $groups[0]->topPercent);
     }
 
     #[Test]
@@ -85,6 +133,7 @@ final class BoardPlayfieldBuilderTest extends TestCase
 
         // Assert
         self::assertSame(50, $playfieldTask->progressPercent);
+        self::assertSame(49, $playfieldTask->topPercent);
         self::assertSame('30m left', $playfieldTask->timeLabel);
         self::assertSame('2026-08-14T12:00:00+00:00', $task->getSpawnDate()->format(DATE_ATOM));
         self::assertFalse($playfield->hasFocusedTask());
@@ -122,6 +171,7 @@ final class BoardPlayfieldBuilderTest extends TestCase
 
         // Assert
         self::assertSame(BoardPlayfieldRiskState::RED, $task->riskState);
+        self::assertSame(90, $task->topPercent);
         self::assertTrue($task->blocksBoard);
         self::assertSame($task, $playfield->focusedTask);
     }
