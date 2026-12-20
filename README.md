@@ -14,9 +14,14 @@
 - MailHog (dev only)
 
 ### Quick start (dev)
+
+From the repository root, run:
+
 ```bash
-docker compose up -d --build
+make setup
 ```
+
+This builds and starts the Docker Compose stack, waits for MySQL, installs Composer and importmap dependencies, and applies pending Doctrine migrations. With the stack running, use `make apply-changes` after pulling changes or switching branches to refresh dependencies and apply new migrations.
 
 Services and ports:
 - App: http://localhost:8080
@@ -112,7 +117,8 @@ docker compose up -d --build
     docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction 
     ```
 
-- **Build frontend assets**
+- **Build production frontend assets** with the development stack running
     ```bash
-    docker compose exec php php bin/console asset-map:compile
+    make build-assets
     ```
+    Symfony writes the compiled assets to `public/assets/`. The development setup serves assets through AssetMapper.

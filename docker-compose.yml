@@ -30,6 +30,15 @@ services:
       MYSQL_USER: task-invaders
       MYSQL_PASSWORD: task-invaders
       MYSQL_ROOT_PASSWORD: root
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP --host=127.0.0.1
+          --user="$${MYSQL_USER}" --database="$${MYSQL_DATABASE}" --execute="SELECT 1"
+      interval: 2s
+      timeout: 5s
+      retries: 45
     ports:
       - "3306:3306"
     volumes:
