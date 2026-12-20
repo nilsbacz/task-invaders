@@ -348,17 +348,30 @@ a {
     border: 1px solid rgba(242, 248, 123, 0.18);
 }
 
+.btn,
+.btn-close,
+button {
+    transition: var(--app-button-transition, box-shadow 150ms ease-in-out), scale 160ms ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .btn,
+    .btn-close,
+    button {
+        &:hover:where(:not(:disabled, .disabled, [aria-disabled="true"])) {
+            scale: var(--app-button-hover-scale, 1);
+        }
+    }
+}
+
 .btn {
     --bs-btn-font-weight: 600;
     --bs-btn-padding-x: 1rem;
     --bs-btn-padding-y: 0.7rem;
+    --app-button-transition: color 600ms ease, background-color 600ms ease, border-color 600ms ease;
     box-shadow: none;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    transition:
-        color 600ms ease,
-        background-color 600ms ease,
-        border-color 600ms ease;
 }
 
 .btn-primary {
@@ -442,9 +455,8 @@ a {
 
 .card-image-shell {
     border-bottom: 1px solid rgba(65, 255, 120, 0.2);
-    background:
-        linear-gradient(180deg, rgba(255, 255, 0, 0.08), rgba(0, 0, 0, 0.8)),
-        linear-gradient(90deg, rgba(65, 255, 120, 0.08), rgba(0, 0, 0, 0));
+    background: linear-gradient(180deg, rgba(255, 255, 0, 0.08), rgba(0, 0, 0, 0.8)),
+    linear-gradient(90deg, rgba(65, 255, 120, 0.08), rgba(0, 0, 0, 0));
     overflow: hidden;
 }
 
@@ -683,15 +695,14 @@ a {
     position: relative;
     min-height: 0;
     overflow: hidden;
-    background:
-        linear-gradient(180deg, rgba(65, 255, 120, 0.08), rgba(255, 59, 48, 0.08)),
-        repeating-linear-gradient(
-            180deg,
-            rgba(222, 216, 74, 0.05) 0,
-            rgba(222, 216, 74, 0.05) 1px,
-            transparent 1px,
-            transparent 3.2rem
-        );
+    background: linear-gradient(180deg, rgba(65, 255, 120, 0.08), rgba(255, 59, 48, 0.08)),
+    repeating-linear-gradient(
+        180deg,
+        rgba(222, 216, 74, 0.05) 0,
+        rgba(222, 216, 74, 0.05) 1px,
+        transparent 1px,
+        transparent 3.2rem
+    );
 }
 
 .playfield-lane__spawn,
@@ -785,18 +796,16 @@ a {
 }
 
 .task-invader--at-base {
-    box-shadow:
-        0 0 0 1px var(--task-risk-color),
-        0 0 24px color-mix(in srgb, var(--task-risk-color), transparent 48%);
+    box-shadow: 0 0 0 1px var(--task-risk-color),
+    0 0 24px color-mix(in srgb, var(--task-risk-color), transparent 48%);
 }
 
 .task-invader__dummy {
     width: 2rem;
     height: 1.45rem;
-    background:
-        linear-gradient(90deg, transparent 0 18%, var(--task-risk-color) 18% 82%, transparent 82%),
-        linear-gradient(90deg, var(--task-risk-color) 0 24%, transparent 24% 38%, var(--task-risk-color) 38% 62%, transparent 62% 76%, var(--task-risk-color) 76%),
-        linear-gradient(90deg, transparent 0 12%, var(--task-risk-color) 12% 32%, transparent 32% 68%, var(--task-risk-color) 68% 88%, transparent 88%);
+    background: linear-gradient(90deg, transparent 0 18%, var(--task-risk-color) 18% 82%, transparent 82%),
+    linear-gradient(90deg, var(--task-risk-color) 0 24%, transparent 24% 38%, var(--task-risk-color) 38% 62%, transparent 62% 76%, var(--task-risk-color) 76%),
+    linear-gradient(90deg, transparent 0 12%, var(--task-risk-color) 12% 32%, transparent 32% 68%, var(--task-risk-color) 68% 88%, transparent 88%);
     background-position: 0 0, 0 0.45rem, 0 0.95rem;
     background-repeat: no-repeat;
     background-size: 100% 0.42rem, 100% 0.42rem, 100% 0.42rem;
@@ -914,6 +923,7 @@ a {
 
 .btn-close {
     --bs-btn-close-bg: none;
+    --app-button-transition: border-color 160ms ease-out;
     width: 2rem;
     height: 2rem;
     color: var(--bs-primary);
@@ -922,6 +932,12 @@ a {
 
     &::before {
         content: "X";
+    }
+
+    &:hover {
+        --bs-btn-close-color: var(--app-accent);
+        --bs-btn-close-hover-opacity: 1;
+        border-color: var(--app-accent);
     }
 }
 
