@@ -129,6 +129,28 @@ function initStarfield() {
 
 initStarfield();
 
+function initButtonHoverScale() {
+    if (typeof ResizeObserver === 'undefined') {
+        return;
+    }
+
+    const maxGrowthRatio = 0.04;
+    const maxGrowthPixels = 8;
+    const observer = new ResizeObserver((entries) => {
+        for (const { target, borderBoxSize: [size] } of entries) {
+            const longestSide = Math.max(size.inlineSize, size.blockSize);
+            const growthRatio = longestSide > 0 ? Math.min(maxGrowthRatio, maxGrowthPixels / longestSide) : 0;
+            target.style.setProperty('--app-button-hover-scale', String(1 + growthRatio));
+        }
+    });
+
+    for (const button of document.querySelectorAll('.btn, .btn-close, button')) {
+        observer.observe(button, { box: 'border-box' });
+    }
+}
+
+initButtonHoverScale();
+
 function initBoardPlayfield() {
     const playfield = document.querySelector('[data-board-playfield]');
     if (!(playfield instanceof HTMLElement)) {

@@ -348,17 +348,30 @@ a {
     border: 1px solid rgba(242, 248, 123, 0.18);
 }
 
+.btn,
+.btn-close,
+button {
+    transition: var(--app-button-transition, box-shadow 150ms ease-in-out), scale 160ms ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .btn,
+    .btn-close,
+    button {
+        &:hover:where(:not(:disabled, .disabled, [aria-disabled="true"])) {
+            scale: var(--app-button-hover-scale, 1);
+        }
+    }
+}
+
 .btn {
     --bs-btn-font-weight: 600;
     --bs-btn-padding-x: 1rem;
     --bs-btn-padding-y: 0.7rem;
+    --app-button-transition: color 600ms ease, background-color 600ms ease, border-color 600ms ease;
     box-shadow: none;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    transition:
-        color 600ms ease,
-        background-color 600ms ease,
-        border-color 600ms ease;
 }
 
 .btn-primary {
@@ -914,6 +927,7 @@ a {
 
 .btn-close {
     --bs-btn-close-bg: none;
+    --app-button-transition: border-color 160ms ease-out;
     width: 2rem;
     height: 2rem;
     color: var(--bs-primary);
@@ -922,6 +936,12 @@ a {
 
     &::before {
         content: "X";
+    }
+
+    &:hover {
+        --bs-btn-close-color: var(--app-accent);
+        --bs-btn-close-hover-opacity: 1;
+        border-color: var(--app-accent);
     }
 }
 
