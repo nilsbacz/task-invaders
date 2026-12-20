@@ -22,7 +22,7 @@ These instructions apply to the whole repository.
 ## Static Analysis And Linting
 
 - Keep the configured rulesets passing before handoff.
-- Run `composer lint` for the full static analysis suite.
+- Run `docker compose exec -T php composer lint` from the repository root with the development stack running for the full PHP static analysis suite.
 - `composer lint` runs:
   - `composer lint:phpcs`, which uses `phpcs.xml`.
   - `composer lint:phpstan`, which uses `phpstan.neon` at PHPStan max level.
@@ -39,15 +39,15 @@ These instructions apply to the whole repository.
 - Maintain full test coverage for new and changed behavior.
 - Add or update integration tests for controller, persistence, form, service wiring, or user-facing workflow changes.
 - Keep unit tests focused on domain and service behavior. Use integration tests when the behavior depends on Symfony, Doctrine, routing, forms, or HTTP.
-- Run `composer test` for the normal test suite.
-- Run `composer test:cov` when coverage is relevant to the change or before handoff for test-heavy work.
+- Run `docker compose exec -T php composer test` for the normal test suite.
+- Run `docker compose exec -T php composer test:cov` when coverage is relevant to the change or before handoff for test-heavy work.
 
 ## Frontend
 
 - Keep frontend changes reusable and simple.
 - Define standalone component classes at the top level, or at the top level of a conditional at-rule such as `@media`. This includes separately named component parts and variants.
 - Use native CSS nesting for states, pseudo-elements, and contextual overrides. Write the relationship explicitly with `&`, as in `&:hover`, `&::before`, and `& > div`. Use a single level of selector nesting and preserve specificity and cascade order when refactoring.
-- Run `npm run lint:css` for changes to stylesheets. The Lint workflow also checks CSS.
+- Run `npm run lint:css` for changes to stylesheets. Use Node.js 24 and run `npm ci` to install or refresh the lint dependencies. The Lint workflow also checks CSS.
 - Refer to the styleguide before changing UI: `templates/styleguide/index.html.twig` and `assets/styles/app.css`.
 - Update the styleguide whenever a change introduces or materially changes a reusable UI pattern, token, component state, or visual convention.
 - Do not introduce rounded corners. Keep border radii at `0`, do not add `rounded-*` utility classes, and preserve the square arcade-style visual language.
