@@ -45,6 +45,9 @@ These instructions apply to the whole repository.
 ## Frontend
 
 - Keep frontend changes reusable and simple.
+- Define standalone component classes at the top level, or at the top level of a conditional at-rule such as `@media`. This includes separately named component parts and variants.
+- Use native CSS nesting for states, pseudo-elements, and contextual overrides. Write the relationship explicitly with `&`, as in `&:hover`, `&::before`, and `& > div`. Use a single level of selector nesting and preserve specificity and cascade order when refactoring.
+- Run `npm run lint:css` for changes to stylesheets. The Lint workflow also checks CSS.
 - Refer to the styleguide before changing UI: `templates/styleguide/index.html.twig` and `assets/styles/app.css`.
 - Update the styleguide whenever a change introduces or materially changes a reusable UI pattern, token, component state, or visual convention.
 - Do not introduce rounded corners. Keep border radii at `0`, do not add `rounded-*` utility classes, and preserve the square arcade-style visual language.

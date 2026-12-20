@@ -48,17 +48,17 @@ body {
 .board-page-body {
     height: 100vh;
     overflow: hidden;
-}
 
-.board-page-body .page-shell {
-    height: calc(100vh - 5.1rem);
-    overflow: hidden;
-}
+    & .page-shell {
+        height: calc(100vh - 5.1rem);
+        overflow: hidden;
+    }
 
-.board-page-body .page-shell > .app-frame {
-    height: 100%;
-    padding-top: 0.75rem !important;
-    padding-bottom: 0.75rem !important;
+    & .page-shell > .app-frame {
+        height: 100%;
+        padding-top: 0.75rem !important;
+        padding-bottom: 0.75rem !important;
+    }
 }
 
 #starfield {
@@ -114,21 +114,21 @@ a {
     grid-column: 2;
     min-width: 0;
     text-align: center;
-}
 
-.board-navbar__title h1 {
-    margin: 0;
-    overflow: hidden;
-    color: #ffffff;
-    font-size: clamp(1.65rem, 3vw, 2.6rem);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+    & h1 {
+        margin: 0;
+        overflow: hidden;
+        color: #ffffff;
+        font-size: clamp(1.65rem, 3vw, 2.6rem);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
-.board-navbar__title p {
-    margin: 0;
-    color: var(--bs-light);
-    font-size: 1rem;
+    & p {
+        margin: 0;
+        color: var(--bs-light);
+        font-size: 1rem;
+    }
 }
 
 .board-navbar__breadcrumb {
@@ -143,11 +143,11 @@ a {
     color: var(--bs-light);
     font-size: 0.95rem;
     white-space: nowrap;
-}
 
-.board-navbar__breadcrumb span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    & span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }
 
 .board-navbar__actions {
@@ -174,11 +174,11 @@ a {
 
 .nav-link {
     padding-inline: 0.95rem;
-}
 
-.nav-link.active {
-    background: rgba(65, 255, 120, 0.12);
-    color: var(--bs-primary);
+    &.active {
+        background: rgba(65, 255, 120, 0.12);
+        color: var(--bs-primary);
+    }
 }
 
 .page-shell {
@@ -252,18 +252,18 @@ a {
 
 .board-card {
     min-width: 0;
-}
 
-.board-card .form-label,
-.board-card .form-text,
-.board-card .invalid-feedback,
-.board-card .valid-feedback {
-    font-size: 0.82rem;
-}
+    & .form-label,
+    & .form-text,
+    & .invalid-feedback,
+    & .valid-feedback {
+        font-size: 0.82rem;
+    }
 
-.board-card .form-control,
-.board-card .form-select {
-    min-height: 2.65rem;
+    & .form-control,
+    & .form-select {
+        min-height: 2.65rem;
+    }
 }
 
 .board-card-actions {
@@ -291,8 +291,10 @@ a {
     align-items: stretch;
 }
 
-.board-card-actions .btn {
-    width: 100%;
+.board-card-actions {
+    & .btn {
+        width: 100%;
+    }
 }
 
 .board-card-view {
@@ -304,8 +306,10 @@ a {
     padding-inline: 1.25rem;
 }
 
-.styleguide-section + .styleguide-section {
-    margin-top: 3rem;
+.styleguide-section {
+    & + & {
+        margin-top: 3rem;
+    }
 }
 
 .token-list {
@@ -321,19 +325,19 @@ a {
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     box-shadow: var(--app-shadow-soft);
-}
 
-.swatch-card h3 {
-    margin: 0 0 0.35rem;
-    font-size: 1rem;
-}
+    & h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+    }
 
-.swatch-card p {
-    margin: 0;
-    color: var(--app-ink-muted);
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    & p {
+        margin: 0;
+        color: var(--app-ink-muted);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
 }
 
 .swatch {
@@ -464,9 +468,11 @@ a {
     box-shadow: var(--app-shadow-soft);
 }
 
-.table > :not(caption) > * > * {
-    padding: 0.9rem 1rem;
-    background-color: transparent;
+.table {
+    & > :not(caption) > * > * {
+        padding: 0.9rem 1rem;
+        background-color: transparent;
+    }
 }
 
 .list-group-item {
@@ -478,24 +484,23 @@ a {
     min-height: 3rem;
     color: var(--bs-light);
     background-color: #101010;
-}
 
-.form-control:focus,
-.form-select:focus {
-    color: var(--bs-light);
-    background-color: #101010;
-    border-color: var(--bs-primary);
-    box-shadow: 0 0 0 0.2rem rgba(222, 216, 74, 0.15);
+    &:focus {
+        color: var(--bs-light);
+        background-color: #101010;
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 0.2rem rgba(222, 216, 74, 0.15);
+    }
 }
 
 .form-check-input {
     background-color: #101010;
     border-color: rgba(242, 248, 123, 0.35);
-}
 
-.form-check-input:checked {
-    background-color: var(--bs-primary);
-    border-color: var(--bs-primary);
+    &:checked {
+        background-color: var(--bs-primary);
+        border-color: var(--bs-primary);
+    }
 }
 
 .form-label,
@@ -555,25 +560,27 @@ a {
     --bs-alert-border-color: var(--bs-danger);
 }
 
-.badge.text-bg-primary {
-    background-color: var(--bs-primary) !important;
-    color: #000000 !important;
-}
+.badge {
+    &.text-bg-primary {
+        background-color: var(--bs-primary) !important;
+        color: #000000 !important;
+    }
 
-.badge.text-bg-secondary {
-    background-color: #1a1a1a !important;
-    color: var(--bs-light) !important;
-}
+    &.text-bg-secondary {
+        background-color: #1a1a1a !important;
+        color: var(--bs-light) !important;
+    }
 
-.badge.text-bg-success {
-    background-color: var(--app-accent) !important;
-    color: #000000 !important;
-}
+    &.text-bg-success {
+        background-color: var(--app-accent) !important;
+        color: #000000 !important;
+    }
 
-.badge.text-bg-warning,
-.badge.text-bg-danger {
-    background-color: var(--bs-danger) !important;
-    color: #ffffff !important;
+    &.text-bg-warning,
+    &.text-bg-danger {
+        background-color: var(--bs-danger) !important;
+        color: #ffffff !important;
+    }
 }
 
 .playfield-page {
@@ -583,11 +590,11 @@ a {
     height: calc(100vh - 8.1rem);
     min-height: 38rem;
     overflow: hidden;
-}
 
-.board-page-body .playfield-page {
-    height: 100%;
-    min-height: 0;
+    .board-page-body & {
+        height: 100%;
+        min-height: 0;
+    }
 }
 
 .playfield-flash {
@@ -597,19 +604,21 @@ a {
 
 .edit-only {
     display: none !important;
+
+    .is-editing & {
+        display: initial !important;
+    }
+
+    .is-board-editing & {
+        display: initial !important;
+    }
 }
 
-.is-editing .edit-only {
-    display: initial !important;
-}
-
-.is-board-editing .edit-only {
-    display: initial !important;
-}
-
-.is-editing .playfield-lane__actions,
-.is-editing .task-detail-edit {
-    display: flex !important;
+.is-editing {
+    & .playfield-lane__actions,
+    & .task-detail-edit {
+        display: flex !important;
+    }
 }
 
 .playfield-board {
@@ -639,10 +648,10 @@ a {
     min-width: 0;
     min-height: 0;
     border-right: 1px solid rgba(65, 255, 120, 0.24);
-}
 
-.playfield-lane:last-child {
-    border-right: 0;
+    &:last-child {
+        border-right: 0;
+    }
 }
 
 .playfield-lane__header {
@@ -653,15 +662,15 @@ a {
     min-height: 4.4rem;
     padding: 0.75rem;
     border-bottom: 1px solid rgba(65, 255, 120, 0.16);
-}
 
-.playfield-lane__header h2 {
-    margin: 0;
-    overflow: hidden;
-    color: #ffffff;
-    font-size: clamp(1rem, 1.6vw, 1.55rem);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    & h2 {
+        margin: 0;
+        overflow: hidden;
+        color: #ffffff;
+        font-size: clamp(1rem, 1.6vw, 1.55rem);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 }
 
 .playfield-lane__actions {
@@ -745,14 +754,14 @@ a {
     border: 1px solid var(--task-risk-color);
     box-shadow: 0 0 16px color-mix(in srgb, var(--task-risk-color), transparent 74%);
     transform: translate(calc(-50% + var(--task-x, 0px)), -50%);
-}
 
-.playfield-task-group .task-invader {
-    position: relative;
-    top: auto;
-    left: auto;
-    flex: 0 0 clamp(4.6rem, 7vw, 7rem);
-    transform: none;
+    .playfield-task-group & {
+        position: relative;
+        top: auto;
+        left: auto;
+        flex: 0 0 clamp(4.6rem, 7vw, 7rem);
+        transform: none;
+    }
 }
 
 .task-invader--focus {
@@ -837,12 +846,12 @@ a {
     width: 3.2rem;
     height: 3.2rem;
     box-shadow: 0 0 18px rgba(222, 216, 74, 0.18);
-}
 
-.task-stack span {
-    color: var(--bs-primary);
-    font-size: 1.4rem;
-    font-weight: 700;
+    & span {
+        color: var(--bs-primary);
+        font-size: 1.4rem;
+        font-weight: 700;
+    }
 }
 
 .task-stack-item {
@@ -877,11 +886,11 @@ a {
     border: 1px solid rgba(255, 59, 48, 0.55);
     box-shadow: 0 0 36px rgba(255, 59, 48, 0.16);
     text-align: center;
-}
 
-.playfield-focus h2 {
-    color: #ffffff;
-    font-size: clamp(2rem, 5vw, 4rem);
+    & h2 {
+        color: #ffffff;
+        font-size: clamp(2rem, 5vw, 4rem);
+    }
 }
 
 .playfield-focus__actions {
@@ -910,30 +919,34 @@ a {
     color: var(--bs-primary);
     border: 1px solid rgba(222, 216, 74, 0.5);
     opacity: 1;
-}
 
-.btn-close::before {
-    content: "X";
+    &::before {
+        content: "X";
+    }
 }
 
 .task-detail-summary {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
+
+    & > div {
+        padding: 0.75rem;
+        background: rgba(12, 16, 12, 0.58);
+        border: 1px solid rgba(65, 255, 120, 0.2);
+    }
 }
 
-.task-detail-summary > div {
-    padding: 0.75rem;
-    background: rgba(12, 16, 12, 0.58);
-    border: 1px solid rgba(65, 255, 120, 0.2);
+.task-detail-summary--yellow {
+    & > div {
+        border-color: rgba(222, 216, 74, 0.36);
+    }
 }
 
-.task-detail-summary--yellow > div {
-    border-color: rgba(222, 216, 74, 0.36);
-}
-
-.task-detail-summary--red > div {
-    border-color: rgba(255, 59, 48, 0.48);
+.task-detail-summary--red {
+    & > div {
+        border-color: rgba(255, 59, 48, 0.48);
+    }
 }
 
 .task-detail-summary__label {
@@ -991,13 +1004,15 @@ a {
         min-height: 34rem;
     }
 
-    .board-page-body .page-shell {
-        height: calc(100vh - 6.2rem);
-    }
+    .board-page-body {
+        & .page-shell {
+            height: calc(100vh - 6.2rem);
+        }
 
-    .board-page-body .playfield-page {
-        height: 100%;
-        min-height: 0;
+        & .playfield-page {
+            height: 100%;
+            min-height: 0;
+        }
     }
 
     .playfield-board {

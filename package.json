@@ -1,0 +1,10 @@
+{
+    "name": "task-invaders",
+    "private": true,
+    "scripts": {
+        "lint:css": "stylelint \"assets/styles/**/*.css\""
+    },
+    "devDependencies": {
+        "stylelint": "18.2.0"
+    }
+}
