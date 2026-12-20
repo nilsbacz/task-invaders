@@ -94,6 +94,12 @@ docker compose up -d --build
     docker compose exec php vendor/bin/phpcs
     ```
   
+- **CSS linting** (Node.js 24)
+    ```bash
+    npm ci
+    npm run lint:css
+    ```
+
 - **Database access**
     ```bash
     docker compose exec mysql mysql -u root -proot
