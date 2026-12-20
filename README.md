@@ -23,6 +23,8 @@ make setup
 
 This builds and starts the Docker Compose stack, waits for MySQL, installs Composer and importmap dependencies, and applies pending Doctrine migrations. With the stack running, use `make apply-changes` after pulling changes or switching branches to refresh dependencies and apply new migrations.
 
+Symfony serves development assets from `/dev-assets/` as files change. Run `make build-assets` to refresh the production asset cache and compile assets to `public/assets/`.
+
 Services and ports:
 - App: http://localhost:8080
 - MailHog UI: http://localhost:8025

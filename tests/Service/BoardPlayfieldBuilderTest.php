@@ -10,6 +10,7 @@ use App\Entity\Task;
 use App\Enum\TaskRiskLevel;
 use App\Service\BoardPlayfieldBuilder;
 use App\Service\BoardPlayfieldData;
+use App\Service\BoardPlayfieldDuration;
 use App\Service\BoardPlayfieldLane;
 use App\Service\BoardPlayfieldRiskState;
 use App\Service\BoardPlayfieldTask;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Board::class)]
 #[UsesClass(BoardRow::class)]
 #[UsesClass(BoardPlayfieldData::class)]
+#[UsesClass(BoardPlayfieldDuration::class)]
 #[UsesClass(BoardPlayfieldLane::class)]
 #[UsesClass(BoardPlayfieldRiskState::class)]
 #[UsesClass(BoardPlayfieldTask::class)]
@@ -42,13 +44,15 @@ final class BoardPlayfieldBuilderTest extends TestCase
         $builder = new BoardPlayfieldBuilder();
 
         // Act
+        $initial = $this->firstTask($builder->build($board, new DateTimeImmutable('2026-08-14T12:29:59+00:00')));
         $playfield = $builder->build($board, new DateTimeImmutable('2026-08-14T12:30:00+00:00'));
         $task = $this->firstTask($playfield);
 
         // Assert
         self::assertSame(50, $task->progressPercent);
-        self::assertSame(49, $task->topPercent);
-        self::assertSame('30m left', $task->timeLabel);
+        self::assertSame(49.0, $task->topPercent);
+        self::assertGreaterThan($initial->topPercent, $task->topPercent);
+        self::assertSame('30 minutes left', $task->timeLabel());
         self::assertSame(BoardPlayfieldRiskState::YELLOW, $task->riskState);
         self::assertFalse($playfield->hasFocusedTask());
     }
@@ -74,10 +78,10 @@ final class BoardPlayfieldBuilderTest extends TestCase
         // Assert
         self::assertCount(2, $sportsGroups);
         self::assertSame('Running', $sportsGroups[0]->tasks()[0]->title);
-        self::assertSame(9, $sportsGroups[0]->topPercent);
+        self::assertEqualsWithDelta(8.85417, $sportsGroups[0]->topPercent, 0.00001);
         self::assertSame('Workout', $sportsGroups[1]->tasks()[0]->title);
-        self::assertSame(50, $sportsGroups[1]->topPercent);
-        self::assertSame(10, $readingGroups[0]->topPercent);
+        self::assertEqualsWithDelta(49.85417, $sportsGroups[1]->topPercent, 0.00001);
+        self::assertEqualsWithDelta(9.70833, $readingGroups[0]->topPercent, 0.00001);
     }
 
     #[Test]
@@ -98,7 +102,7 @@ final class BoardPlayfieldBuilderTest extends TestCase
         // Assert
         self::assertCount(1, $groups);
         self::assertCount(1, $groups[0]->tasks());
-        self::assertSame(70, $groups[0]->topPercent);
+        self::assertSame(69.5, $groups[0]->topPercent);
     }
 
     #[Test]
@@ -133,8 +137,8 @@ final class BoardPlayfieldBuilderTest extends TestCase
 
         // Assert
         self::assertSame(50, $playfieldTask->progressPercent);
-        self::assertSame(49, $playfieldTask->topPercent);
-        self::assertSame('30m left', $playfieldTask->timeLabel);
+        self::assertSame(49.0, $playfieldTask->topPercent);
+        self::assertSame('30 minutes left', $playfieldTask->timeLabel());
         self::assertSame('2026-08-14T12:00:00+00:00', $task->getSpawnDate()->format(DATE_ATOM));
         self::assertFalse($playfield->hasFocusedTask());
     }
@@ -171,7 +175,7 @@ final class BoardPlayfieldBuilderTest extends TestCase
 
         // Assert
         self::assertSame(BoardPlayfieldRiskState::RED, $task->riskState);
-        self::assertSame(90, $task->topPercent);
+        self::assertSame(90.0, $task->topPercent);
         self::assertTrue($task->blocksBoard);
         self::assertSame($task, $playfield->focusedTask);
     }
@@ -217,8 +221,29 @@ final class BoardPlayfieldBuilderTest extends TestCase
 
         // Assert
         self::assertSame(100, $task->progressPercent);
-        self::assertSame(90, $task->topPercent);
+        self::assertSame(90.0, $task->topPercent);
         self::assertTrue($task->blocksBoard);
+    }
+
+    #[Test]
+    public function itSpellsOutCountdownUnitsAndShowsWhenTheTaskIsOverdue(): void
+    {
+        $task = $this->createTask(7, 'Workout', TaskRiskLevel::RED, '2026-08-14T12:00:00+00:00', 54843);
+        $board = $this->createBoardWithTask($task);
+        $builder = new BoardPlayfieldBuilder();
+        $baseDate = $task->getBaseDate();
+
+        $atSpawn = $this->firstTask($builder->build($board, $task->getSpawnDate()));
+        $justBeforeBase = $this->firstTask($builder->build($board, $baseDate->modify('-1 second')));
+        $atBase = $this->firstTask($builder->build($board, $baseDate));
+        $overdue = $this->firstTask($builder->build($board, $baseDate->modify('+2 minutes')));
+
+        self::assertSame('1 month 1 week 1 day 2 hours 3 minutes left', $atSpawn->timeLabel());
+        self::assertSame('1mo 1w 1d 2h 3m left', $atSpawn->timeLabel(true));
+        self::assertSame('1 month 1 week 1 day 2 hours 3 minutes', $atSpawn->durationLabel());
+        self::assertSame('1 second left', $justBeforeBase->timeLabel());
+        self::assertSame('At base', $atBase->timeLabel());
+        self::assertSame('2 minutes overdue', $overdue->timeLabel());
     }
 
     private function createBoardWithTask(Task ...$tasks): Board

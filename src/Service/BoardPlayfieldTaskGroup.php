@@ -11,7 +11,7 @@ final readonly class BoardPlayfieldTaskGroup
      */
     public function __construct(
         private array $tasks,
-        public int $topPercent,
+        public float $topPercent,
         public bool $isStack,
     ) {
     }

@@ -172,7 +172,7 @@
         <div class="section-heading">
             <p class="eyebrow">Playfield</p>
             <h2>Lane and invader states</h2>
-            <p>Within each lane, tiles with less time remaining appear closer to the base.</p>
+            <p>Tiles move toward the base as their countdowns update. Hovering pauses the hovered tiles. Edit mode and open task details pause the board. When movement resumes, tiles jump to their current positions. Show time remaining above the full window and spell out both durations in task details.</p>
         </div>
         <div class="playfield-board" style="--lane-count: 3; min-height: 20rem;">
             <article class="playfield-lane">
@@ -189,14 +189,20 @@
                         <button class="task-invader task-invader--green" type="button" style="--task-x: 0;">
                             <span class="task-invader__dummy" aria-hidden="true"></span>
                             <span class="task-invader__title">Run</span>
-                            <span class="task-invader__time">42m left</span>
+                            <span class="task-countdown">
+                                <span class="task-countdown__remaining">1w 2d 3h 42m left</span>
+                                <span class="task-countdown__duration">of 2w</span>
+                            </span>
                         </button>
                     </div>
                     <div class="playfield-task-group" style="--task-y: 74%;">
                         <button class="task-invader task-invader--yellow" type="button" style="--task-x: 0;">
                             <span class="task-invader__dummy" aria-hidden="true"></span>
                             <span class="task-invader__title">Stretch</span>
-                            <span class="task-invader__time">12m left</span>
+                            <span class="task-countdown">
+                                <span class="task-countdown__remaining">12m left</span>
+                                <span class="task-countdown__duration">of 1h</span>
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -216,12 +222,18 @@
                             <span class="task-invader__dummy" aria-hidden="true"></span>
                             <span class="task-invader__shield" aria-label="Shielded"></span>
                             <span class="task-invader__title">Clean</span>
-                            <span class="task-invader__time">18m left</span>
+                            <span class="task-countdown">
+                                <span class="task-countdown__remaining">18m left</span>
+                                <span class="task-countdown__duration">of 1h</span>
+                            </span>
                         </button>
                         <button class="task-invader task-invader--yellow" type="button" style="--task-x: 17px;">
                             <span class="task-invader__dummy" aria-hidden="true"></span>
                             <span class="task-invader__title">Dishes</span>
-                            <span class="task-invader__time">20m left</span>
+                            <span class="task-countdown">
+                                <span class="task-countdown__remaining">20m left</span>
+                                <span class="task-countdown__duration">of 45m</span>
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -240,7 +252,10 @@
                         <button class="task-invader task-invader--red task-invader--at-base" type="button" style="--task-x: 0;">
                             <span class="task-invader__dummy" aria-hidden="true"></span>
                             <span class="task-invader__title">Bills</span>
-                            <span class="task-invader__time">5m overdue</span>
+                            <span class="task-countdown">
+                                <span class="task-countdown__remaining">5m overdue</span>
+                                <span class="task-countdown__duration">of 1w</span>
+                            </span>
                         </button>
                     </div>
                 </div>

@@ -11,4 +11,5 @@ apply-changes:
 	$(COMPOSE) exec -T php php bin/console doctrine:migrations:migrate --no-interaction
 
 build-assets:
+	$(COMPOSE) exec -T php php bin/console cache:clear --env=prod --no-warmup
 	$(COMPOSE) exec -T php php bin/console asset-map:compile --env=prod

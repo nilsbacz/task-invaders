@@ -5,6 +5,11 @@ framework:
             - assets/
         missing_import_mode: strict
 
+when@dev:
+    framework:
+        asset_mapper:
+            public_prefix: /dev-assets/
+
 when@prod:
     framework:
         asset_mapper:

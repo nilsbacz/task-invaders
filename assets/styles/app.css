@@ -609,6 +609,10 @@ button {
     }
 }
 
+.playfield-content {
+    display: contents;
+}
+
 .playfield-flash {
     margin: 0;
     padding-block: 0.55rem;
@@ -749,6 +753,14 @@ button {
     transform: translate(-50%, -50%);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .playfield-task-group {
+        &[data-playfield-position]:not([data-motion-paused]) {
+            transition: top 1s linear;
+        }
+    }
+}
+
 .task-invader {
     --task-risk-color: var(--app-accent);
     position: absolute;
@@ -823,8 +835,7 @@ button {
     box-shadow: 0 0 10px rgba(84, 199, 255, 0.5);
 }
 
-.task-invader__title,
-.task-invader__time {
+.task-invader__title {
     max-width: 100%;
     overflow: hidden;
     text-align: center;
@@ -837,9 +848,29 @@ button {
     font-weight: 700;
 }
 
-.task-invader__time {
-    color: var(--bs-light);
-    font-size: clamp(0.65rem, 0.9vw, 0.82rem);
+.task-countdown {
+    line-height: 1.2;
+    text-wrap: pretty;
+
+    .task-invader & {
+        color: var(--bs-light);
+        font-size: clamp(0.65rem, 0.9vw, 0.82rem);
+        text-align: center;
+    }
+
+    .task-stack-item & {
+        text-align: end;
+    }
+}
+
+.task-countdown__remaining,
+.task-countdown__duration {
+    display: block;
+}
+
+.task-countdown__duration {
+    color: var(--app-ink-muted);
+    font-size: 0.9em;
 }
 
 .task-stack,

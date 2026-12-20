@@ -130,7 +130,7 @@ final readonly class BoardPlayfieldBuilder
             $task->hasShield(),
             $this->topPercent($this->secondsBetween($now, $baseReachedAt), $laneLifetimeSeconds),
             $progressPercent,
-            $this->timeLabel($now, $baseReachedAt, false),
+            $baseReachedAt->getTimestamp() - $now->getTimestamp(),
             $progressPercent >= 100 ? 'Cycle complete' : 'Moving',
             $progressPercent >= 100,
             false,
@@ -171,7 +171,7 @@ final readonly class BoardPlayfieldBuilder
             $task->hasShield(),
             $this->topPercent($this->secondsBetween($now, $baseReachedAt), $laneLifetimeSeconds),
             $progressPercent,
-            $this->timeLabel($now, $baseReachedAt, $isAtBase),
+            $baseReachedAt->getTimestamp() - $now->getTimestamp(),
             $this->statusLabel($riskState, $isAtBase, $blocksBoard),
             $isAtBase,
             $blocksBoard,
@@ -223,7 +223,7 @@ final readonly class BoardPlayfieldBuilder
 
         return new BoardPlayfieldTaskGroup(
             $tasks,
-            (int) round($topPercentTotal / max(1, count($tasks))),
+            round($topPercentTotal / count($tasks), 5),
             count($tasks) > self::STACK_LIMIT,
         );
     }
@@ -261,7 +261,7 @@ final readonly class BoardPlayfieldBuilder
         return max(0, min(100, (int) floor(($elapsedSeconds / $lifetimeSeconds) * 100)));
     }
 
-    private function topPercent(int $remainingSeconds, int $laneLifetimeSeconds): int
+    private function topPercent(int $remainingSeconds, int $laneLifetimeSeconds): float
     {
         if ($laneLifetimeSeconds === 0) {
             return self::BASELINE_BOTTOM_PERCENT;
@@ -270,7 +270,7 @@ final readonly class BoardPlayfieldBuilder
         $availableRange = self::BASELINE_BOTTOM_PERCENT - self::BASELINE_TOP_PERCENT;
         $remainingFraction = min(1.0, $remainingSeconds / $laneLifetimeSeconds);
 
-        return self::BASELINE_TOP_PERCENT + (int) round($availableRange * (1 - $remainingFraction));
+        return self::BASELINE_TOP_PERCENT + $availableRange * (1 - $remainingFraction);
     }
 
     private function yellowHasEscalated(int $elapsedSeconds, int $lifetimeSeconds): bool
@@ -296,34 +296,6 @@ final readonly class BoardPlayfieldBuilder
         }
 
         return 'Moving';
-    }
-
-    private function timeLabel(
-        \DateTimeImmutable $now,
-        \DateTimeImmutable $baseReachedAt,
-        bool $isAtBase,
-    ): string {
-        if ($isAtBase) {
-            return $this->formatDuration($this->secondsBetween($baseReachedAt, $now)) . ' overdue';
-        }
-
-        return $this->formatDuration($this->secondsBetween($now, $baseReachedAt)) . ' left';
-    }
-
-    private function formatDuration(int $seconds): string
-    {
-        $minutes = max(0, (int) ceil($seconds / 60));
-        if ($minutes < 60) {
-            return sprintf('%dm', $minutes);
-        }
-
-        $hours = intdiv($minutes, 60);
-        $remainingMinutes = $minutes % 60;
-        if ($remainingMinutes === 0) {
-            return sprintf('%dh', $hours);
-        }
-
-        return sprintf('%dh %dm', $hours, $remainingMinutes);
     }
 
     private function secondsBetween(\DateTimeImmutable $start, \DateTimeImmutable $end): int

@@ -1,0 +1,4 @@
+<span class="task-countdown">
+    <span class="task-countdown__remaining" data-playfield-time="{{ task.id }}" data-time-format="{{ compact ? 'compact' : 'readable' }}">{{ task.timeLabel(compact) }}</span>
+    <span class="task-countdown__duration">of {{ task.durationLabel(compact) }}</span>
+</span>
