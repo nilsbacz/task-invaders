@@ -92,11 +92,17 @@ What happens when a task reaches the base depends on its risk level.
 
 Green tasks are low-pressure tasks. When a green task reaches the base, it should simply respawn according to its schedule. It should not interrupt the board.
 
-Yellow tasks are medium-pressure tasks. When a yellow task reaches the base, it should be highlighted strongly. If it remains at the base for more than 10% of its own spawn-to-base lifetime, it should escalate into red behavior. This escalation belongs to the current active task instance. After the task is shot, future instances should behave as yellow again.
+Yellow tasks are medium-pressure tasks. When a yellow task reaches the base, it should be highlighted strongly. If it remains unfinished at the base for more than 10% of its current spawn-to-base lifetime, it should respawn. A checkbox in the task edit screen, available only for tasks configured as yellow, controls whether the missed task respawns as red. With the checkbox clear, it respawns as yellow. After the task is shot, future instances should behave as yellow again.
 
 Red tasks are high-pressure tasks. When a red task reaches the base, the board view changes into a blocking focus state: only that task is displayed, and nothing else on the board is visible until the task is completed.
 
 If multiple red-behaving tasks are waiting at the base, the blocking focus state should show the task that reached the base first. If two tasks reach the base at the exact same time, the task that was added most recently should be shown first. After the focused task is completed, the next waiting red-behaving task should appear immediately.
+
+### Speed Factor
+
+Only tasks configured as yellow can use a speed factor. Each time a missed yellow task respawns, divide its current spawn-to-base time by the speed factor, whether it respawns as yellow or red. The reduction compounds on successive misses until it reaches a threshold that is still to be defined. For example, a yellow task with a speed factor of 2 and an initial 24-hour window gets 12 hours on its first retry and 6 hours on its second retry if it remains yellow. Green tasks keep their normal timing when they respawn.
+
+A task that respawns as red uses the shortened window and enters the blocking focus state when it reaches the base again. To have a task block the board the first time it reaches the base, configure it as red from the start.
 
 ## Pixel Editor
 
