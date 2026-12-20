@@ -65,7 +65,7 @@
                         <span class="task-invader__shield" aria-label="Shielded"></span>
                     {% endif %}
                     <span class="task-invader__title">{{ focusedTask.title }}</span>
-                    <span class="task-invader__time">{{ focusedTask.timeLabel }}</span>
+                    {% include 'boards/_task_countdown.html.twig' with { task: focusedTask, compact: true } only %}
                 </div>
 
                 <div class="playfield-focus__actions">
@@ -161,14 +161,13 @@
                                                 type="button"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#task-detail-{{ tile.id }}"
-                                                aria-label="{{ tile.title }} {{ tile.timeLabel }}"
                                             >
                                                 <span class="task-invader__dummy" aria-hidden="true"></span>
                                                 {% if tile.hasShield %}
                                                     <span class="task-invader__shield" aria-label="Shielded"></span>
                                                 {% endif %}
                                                 <span class="task-invader__title">{{ tile.title }}</span>
-                                                <span class="task-invader__time">{{ tile.timeLabel }}</span>
+                                                {% include 'boards/_task_countdown.html.twig' with { task: tile, compact: true } only %}
                                             </button>
                                         {% endfor %}
                                     {% endif %}
@@ -270,7 +269,7 @@
                                                 data-bs-target="#task-detail-{{ tile.id }}"
                                             >
                                                 <span>{{ tile.title }}</span>
-                                                <span>{{ tile.timeLabel }}</span>
+                                                {% include 'boards/_task_countdown.html.twig' with { task: tile, compact: true } only %}
                                             </button>
                                         {% endfor %}
                                     </div>
@@ -303,7 +302,7 @@
                                         </div>
                                         <div>
                                             <span class="task-detail-summary__label">Base</span>
-                                            <strong>{{ tile.timeLabel }}</strong>
+                                            {% include 'boards/_task_countdown.html.twig' with { task: tile, compact: false } only %}
                                         </div>
                                         <div>
                                             <span class="task-detail-summary__label">Shield</span>

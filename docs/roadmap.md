@@ -76,7 +76,7 @@ _Bold items are features needed for the MVP._
 - [ ] Show next spawn/base timing
 - [x] Open task details/editing from a playfield task tile
 - [ ] **Tasks move in real time**
-- [ ] **Task completion time shows in readable format**
+- [x] **Task completion time shows in readable format**
 
 ## Board Experience
 

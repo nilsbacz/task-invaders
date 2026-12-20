@@ -11,6 +11,7 @@ use App\Enum\TaskRiskLevel;
 use App\Service\BoardDetailPageRenderer;
 use App\Service\BoardPlayfieldBuilder;
 use App\Service\BoardPlayfieldData;
+use App\Service\BoardPlayfieldDuration;
 use App\Service\BoardPlayfieldLane;
 use App\Service\BoardPlayfieldRiskState;
 use App\Service\BoardPlayfieldTask;
@@ -27,6 +28,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[UsesClass(BoardDetailPageRenderer::class)]
 #[UsesClass(BoardPlayfieldBuilder::class)]
 #[UsesClass(BoardPlayfieldData::class)]
+#[UsesClass(BoardPlayfieldDuration::class)]
 #[UsesClass(BoardPlayfieldLane::class)]
 #[UsesClass(BoardPlayfieldRiskState::class)]
 #[UsesClass(BoardPlayfieldTask::class)]
@@ -79,6 +81,9 @@ final class BoardControllerTest extends AbstractDatabaseWebTestCase
         self::assertSelectorTextContains('main', 'Workout');
         self::assertSelectorTextContains('.playfield-task-group[style="--task-y: 8%;"]', 'Workout');
         self::assertSelectorTextContains('.playfield-task-group[style="--task-y: 49%;"]', 'Running');
+        self::assertSelectorTextContains('.task-invader .task-countdown__remaining', 'left');
+        self::assertSelectorTextContains('.task-invader .task-countdown__duration', 'of 2d');
+        self::assertSelectorTextContains('.task-detail-summary .task-countdown__duration', 'of 2 days');
         self::assertSelectorExists('form[name="board_row_create"]');
         self::assertSelectorExists(sprintf('form[name="task_create_%d"]', $boardRow->getId()));
         self::assertSelectorExists(sprintf('form[name="task_%d"]', $task->getId()));

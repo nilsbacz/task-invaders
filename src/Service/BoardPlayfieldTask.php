@@ -18,11 +18,28 @@ final readonly class BoardPlayfieldTask
         public bool $hasShield,
         public int $topPercent,
         public int $progressPercent,
-        public string $timeLabel,
+        private int $secondsToBase,
         public string $statusLabel,
         public bool $isAtBase,
         public bool $blocksBoard,
         public \DateTimeImmutable $baseReachedAt,
     ) {
+    }
+
+    public function timeLabel(bool $compact = false): string
+    {
+        if ($this->secondsToBase === 0) {
+            return 'At base';
+        }
+
+        $duration = new BoardPlayfieldDuration(abs($this->secondsToBase));
+        $suffix = $this->secondsToBase < 0 ? ' overdue' : ' left';
+
+        return $duration->format($compact) . $suffix;
+    }
+
+    public function durationLabel(bool $compact = false): string
+    {
+        return (new BoardPlayfieldDuration(max(0, $this->task->getReachesBaseIn()) * 60))->format($compact);
     }
 }
