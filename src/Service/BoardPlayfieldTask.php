@@ -16,7 +16,7 @@ final readonly class BoardPlayfieldTask
         public TaskRiskLevel $riskLevel,
         public BoardPlayfieldRiskState $riskState,
         public bool $hasShield,
-        public int $topPercent,
+        public float $topPercent,
         public int $progressPercent,
         private int $secondsToBase,
         public string $statusLabel,

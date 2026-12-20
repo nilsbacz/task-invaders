@@ -609,6 +609,10 @@ button {
     }
 }
 
+.playfield-content {
+    display: contents;
+}
+
 .playfield-flash {
     margin: 0;
     padding-block: 0.55rem;
@@ -747,6 +751,14 @@ button {
     align-items: center;
     justify-content: center;
     transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .playfield-task-group {
+        &[data-playfield-position] {
+            transition: top 1s linear;
+        }
+    }
 }
 
 .task-invader {

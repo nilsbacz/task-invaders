@@ -1,76 +1,96 @@
-import * as bootstrap from 'bootstrap';
+import { startPlayfieldUpdates } from './live-updates.js';
+import { createPlayfieldModals } from './playfield-modals.js';
 
-export function initBoardPlayfield() {
+export function initBoardPlayfield(buttonHover) {
     const playfield = document.querySelector('[data-board-playfield]');
     if (!(playfield instanceof HTMLElement)) {
         return;
     }
 
-    const editToggles = document.querySelectorAll('[data-board-edit-toggle]');
-    const initialEditMode = playfield.dataset.editModeInitial === '1';
-
-    function setEditMode(isEditing) {
-        playfield.classList.toggle('is-editing', isEditing);
-        document.documentElement.classList.toggle('is-board-editing', isEditing);
-
-        for (const editToggle of editToggles) {
-            if (!(editToggle instanceof HTMLButtonElement)) {
-                continue;
-            }
-
-            editToggle.setAttribute('aria-pressed', isEditing ? 'true' : 'false');
-        }
-    }
-
-    for (const editToggle of editToggles) {
-        if (!(editToggle instanceof HTMLButtonElement)) {
-            continue;
-        }
-
-        editToggle.addEventListener('click', () => {
-            setEditMode(!playfield.classList.contains('is-editing'));
-        });
-    }
-
-    setEditMode(initialEditMode);
-
-    for (const stackItem of playfield.querySelectorAll('.task-stack-item[data-bs-target]')) {
-        if (!(stackItem instanceof HTMLButtonElement)) {
-            continue;
-        }
-
-        stackItem.addEventListener('click', (event) => {
-            event.preventDefault();
-
-            const stackModalElement = stackItem.closest('.modal');
-            const targetSelector = stackItem.dataset.bsTarget;
-            if (!(stackModalElement instanceof HTMLElement) || targetSelector === undefined) {
-                return;
-            }
-
-            const targetModalElement = document.querySelector(targetSelector);
-            if (!(targetModalElement instanceof HTMLElement)) {
-                return;
-            }
-
-            const stackModal = bootstrap.Modal.getOrCreateInstance(stackModalElement);
-            const targetModal = bootstrap.Modal.getOrCreateInstance(targetModalElement);
-            stackModalElement.addEventListener('hidden.bs.modal', () => targetModal.show(), { once: true });
-            stackModal.hide();
-        });
-    }
-
-    for (const modalElement of playfield.querySelectorAll(':scope > .modal')) {
-        document.body.append(modalElement);
-    }
-
-    const initialModalId = playfield.dataset.openModal;
-    if (initialModalId === undefined || initialModalId === '') {
+    const content = playfield.querySelector('[data-playfield-content]');
+    const liveUrl = playfield.dataset.liveUrl;
+    if (!(content instanceof HTMLElement) || liveUrl === undefined) {
         return;
     }
 
-    const initialModalElement = document.getElementById(initialModalId);
-    if (initialModalElement instanceof HTMLElement) {
-        bootstrap.Modal.getOrCreateInstance(initialModalElement).show();
+    const editToggles = document.querySelectorAll('button[data-board-edit-toggle]');
+    const modals = createPlayfieldModals(content, renderLatestSnapshot);
+    modals.mount();
+    let isEditing = false;
+    let latestSnapshot = null;
+
+    function replaceContent(html, layout) {
+        const activeElement = document.activeElement;
+        const activeTarget = content.contains(activeElement) ? activeElement.getAttribute('data-bs-target') : null;
+
+        for (const container of [content, ...modals.elements]) {
+            buttonHover.unobserve(container);
+        }
+
+        modals.unmount();
+        content.innerHTML = html;
+        content.dataset.layout = layout;
+        modals.mount();
+
+        for (const container of [content, ...modals.elements]) {
+            buttonHover.observe(container);
+        }
+
+        if (activeTarget !== null) {
+            const replacement = Array.from(content.querySelectorAll('button[data-bs-target]'))
+                .find((button) => button.dataset.bsTarget === activeTarget);
+            replacement?.focus({ preventScroll: true });
+        }
     }
+
+    function renderLatestSnapshot() {
+        if (latestSnapshot?.html !== undefined && !modals.isOpen) {
+            if (latestSnapshot.layout !== content.dataset.layout) {
+                replaceContent(latestSnapshot.html, latestSnapshot.layout);
+            }
+            delete latestSnapshot.html;
+        }
+
+        if (latestSnapshot?.layout === content.dataset.layout) {
+            content.querySelectorAll('[data-playfield-position]').forEach((group, index) => {
+                group.style.setProperty('--task-y', `${latestSnapshot.positions[index]}%`);
+            });
+        }
+    }
+
+    function receiveSnapshot(snapshot) {
+        if (snapshot.html === undefined && snapshot.layout === latestSnapshot?.layout) {
+            snapshot.html = latestSnapshot.html;
+        }
+
+        latestSnapshot = snapshot;
+        renderLatestSnapshot();
+
+        for (const container of [content, ...modals.elements]) {
+            for (const label of container.querySelectorAll('[data-playfield-time]')) {
+                const time = snapshot.times[label.dataset.playfieldTime]?.[label.dataset.timeFormat];
+                if (time !== undefined && time !== label.textContent) {
+                    label.textContent = time;
+                }
+            }
+        }
+    }
+
+    function setEditMode(enabled) {
+        isEditing = enabled;
+        playfield.classList.toggle('is-editing', enabled);
+        document.documentElement.classList.toggle('is-board-editing', enabled);
+
+        for (const toggle of editToggles) {
+            toggle.setAttribute('aria-pressed', String(enabled));
+        }
+    }
+
+    for (const toggle of editToggles) {
+        toggle.addEventListener('click', () => setEditMode(!isEditing));
+    }
+
+    setEditMode(playfield.dataset.editModeInitial === '1');
+    modals.show(playfield.dataset.openModal);
+    startPlayfieldUpdates(liveUrl, () => latestSnapshot?.layout ?? content.dataset.layout, receiveSnapshot);
 }

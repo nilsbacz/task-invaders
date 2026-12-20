@@ -8,5 +8,5 @@ import { initStarfield } from './ui/starfield.js';
 const buttonHover = createButtonHoverObserver();
 
 initStarfield();
-initBoardPlayfield();
+initBoardPlayfield(buttonHover);
 buttonHover.observe(document);

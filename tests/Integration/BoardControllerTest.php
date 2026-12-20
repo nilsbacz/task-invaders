@@ -71,7 +71,7 @@ final class BoardControllerTest extends AbstractDatabaseWebTestCase
         $this->entityManager->flush();
 
         // Act
-        $this->client->request('GET', sprintf('/boards/%d', $boardId));
+        $crawler = $this->client->request('GET', sprintf('/boards/%d', $boardId));
 
         // Assert
         self::assertResponseIsSuccessful();
@@ -79,16 +79,59 @@ final class BoardControllerTest extends AbstractDatabaseWebTestCase
         self::assertSelectorExists('[data-board-playfield]');
         self::assertSelectorTextContains('main', 'Sports');
         self::assertSelectorTextContains('main', 'Workout');
-        self::assertSelectorTextContains('.playfield-task-group[style="--task-y: 8%;"]', 'Workout');
-        self::assertSelectorTextContains('.playfield-task-group[style="--task-y: 49%;"]', 'Running');
+        $groups = $crawler->filter('[data-playfield-position]');
+        self::assertCount(2, $groups);
+        self::assertStringContainsString('Workout', $groups->eq(0)->text());
+        self::assertStringContainsString('Running', $groups->eq(1)->text());
         self::assertSelectorTextContains('.task-invader .task-countdown__remaining', 'left');
         self::assertSelectorTextContains('.task-invader .task-countdown__duration', 'of 2d');
         self::assertSelectorTextContains('.task-detail-summary .task-countdown__duration', 'of 2 days');
+        self::assertSelectorExists(sprintf('[data-live-url="/boards/%d/live"]', $boardId));
         self::assertSelectorExists('form[name="board_row_create"]');
         self::assertSelectorExists(sprintf('form[name="task_create_%d"]', $boardRow->getId()));
         self::assertSelectorExists(sprintf('form[name="task_%d"]', $task->getId()));
         self::assertSelectorExists(sprintf('form[name="task_delete_%d"]', $task->getId()));
         self::assertSelectorExists(sprintf('form[name="task_shoot_%d"]', $task->getId()));
+    }
+
+    #[Test]
+    public function itReturnsLivePositionsAndReplacesTheLayoutWhenATaskReachesTheBase(): void
+    {
+        $board = $this->createBoard('Live Board', true);
+        $lane = (new BoardRow())->setTitle('Sports')->setRowNumber(1);
+        $board->addBoardRow($lane);
+        $task = (new Task())
+            ->setTitle('Workout')
+            ->setRiskLevel(TaskRiskLevel::RED)
+            ->setSpawnDate(new \DateTimeImmutable('-30 minutes'))
+            ->setReachesBaseIn(60);
+        $lane->addTask($task);
+        $this->entityManager->flush();
+        $url = sprintf('/boards/%d', $board->getId());
+        $crawler = $this->client->request('GET', $url);
+        $layout = $crawler->filter('[data-playfield-content]')->attr('data-layout');
+        self::assertNotNull($layout);
+
+        $this->client->request('GET', $url . '/live', ['layout' => $layout]);
+        self::assertResponseIsSuccessful();
+        $response = $this->client->getResponse()->getContent();
+        self::assertIsString($response);
+        self::assertStringContainsString('"positions":[', $response);
+        self::assertStringContainsString('minutes left', $response);
+        self::assertStringNotContainsString('"html"', $response);
+
+        $task = $this->entityManager->find(Task::class, $task->getId());
+        self::assertInstanceOf(Task::class, $task);
+        $task->setSpawnDate(new \DateTimeImmutable('-2 hours'));
+        $this->entityManager->flush();
+        $this->client->request('GET', $url . '/live', ['layout' => $layout]);
+
+        self::assertResponseIsSuccessful();
+        $response = $this->client->getResponse()->getContent();
+        self::assertIsString($response);
+        self::assertStringContainsString('"html"', $response);
+        self::assertStringContainsString('Base breach', $response);
+        self::assertStringContainsString('overdue', $response);
     }
 
     #[Test]

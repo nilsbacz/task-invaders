@@ -75,7 +75,7 @@ _Bold items are features needed for the MVP._
 - [ ] **Show shield state visually** -> The shield should be very visible and look like a halo around the task
 - [ ] Show next spawn/base timing
 - [x] Open task details/editing from a playfield task tile
-- [ ] **Tasks move in real time**
+- [x] **Tasks move in real time**
 - [x] **Task completion time shows in readable format**
 
 ## Board Experience
