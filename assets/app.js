@@ -1,5 +1,5 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap';
+import * as bootstrap from 'bootstrap';
 import './styles/app.css';
 
 const STARFIELD_ID = 'starfield';
@@ -26,6 +26,9 @@ function initStarfield() {
     let viewportHeight = 0;
     let devicePixelRatioValue = 1;
     let animationFrameId = null;
+    let driftOffset = 0;
+    let lastRenderedAt = null;
+    const shouldDrift = document.body.classList.contains('board-page-body');
 
     function randomUnit() {
         crypto.getRandomValues(randomBuffer);
@@ -75,17 +78,28 @@ function initStarfield() {
 
         context.setTransform(devicePixelRatioValue, 0, 0, devicePixelRatioValue, 0, 0);
 
+        if (animationFrameId !== null) {
+            window.cancelAnimationFrame(animationFrameId);
+            animationFrameId = null;
+        }
+
         rebuildStars();
         render();
     }
 
-    function render() {
+    function render(renderedAt = performance.now()) {
         context.clearRect(0, 0, viewportWidth, viewportHeight);
+
+        if (shouldDrift && lastRenderedAt !== null) {
+            driftOffset = wrap(driftOffset + (renderedAt - lastRenderedAt) * 0.012, viewportHeight);
+        }
+
+        lastRenderedAt = renderedAt;
 
         const scrollOffset = window.scrollY;
 
         for (const star of stars) {
-            const y = wrap(star.y - scrollOffset * star.speed, viewportHeight);
+            const y = wrap(star.y - scrollOffset * star.speed - driftOffset * star.speed, viewportHeight);
 
             context.beginPath();
             context.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
@@ -94,6 +108,9 @@ function initStarfield() {
         }
 
         animationFrameId = null;
+        if (shouldDrift) {
+            animationFrameId = window.requestAnimationFrame(render);
+        }
     }
 
     function requestRender() {
@@ -111,3 +128,80 @@ function initStarfield() {
 }
 
 initStarfield();
+
+function initBoardPlayfield() {
+    const playfield = document.querySelector('[data-board-playfield]');
+    if (!(playfield instanceof HTMLElement)) {
+        return;
+    }
+
+    const editToggles = document.querySelectorAll('[data-board-edit-toggle]');
+    const initialEditMode = playfield.dataset.editModeInitial === '1';
+
+    function setEditMode(isEditing) {
+        playfield.classList.toggle('is-editing', isEditing);
+        document.documentElement.classList.toggle('is-board-editing', isEditing);
+
+        for (const editToggle of editToggles) {
+            if (!(editToggle instanceof HTMLButtonElement)) {
+                continue;
+            }
+
+            editToggle.setAttribute('aria-pressed', isEditing ? 'true' : 'false');
+        }
+    }
+
+    for (const editToggle of editToggles) {
+        if (!(editToggle instanceof HTMLButtonElement)) {
+            continue;
+        }
+
+        editToggle.addEventListener('click', () => {
+            setEditMode(!playfield.classList.contains('is-editing'));
+        });
+    }
+
+    setEditMode(initialEditMode);
+
+    for (const stackItem of playfield.querySelectorAll('.task-stack-item[data-bs-target]')) {
+        if (!(stackItem instanceof HTMLButtonElement)) {
+            continue;
+        }
+
+        stackItem.addEventListener('click', (event) => {
+            event.preventDefault();
+
+            const stackModalElement = stackItem.closest('.modal');
+            const targetSelector = stackItem.dataset.bsTarget;
+            if (!(stackModalElement instanceof HTMLElement) || targetSelector === undefined) {
+                return;
+            }
+
+            const targetModalElement = document.querySelector(targetSelector);
+            if (!(targetModalElement instanceof HTMLElement)) {
+                return;
+            }
+
+            const stackModal = bootstrap.Modal.getOrCreateInstance(stackModalElement);
+            const targetModal = bootstrap.Modal.getOrCreateInstance(targetModalElement);
+            stackModalElement.addEventListener('hidden.bs.modal', () => targetModal.show(), { once: true });
+            stackModal.hide();
+        });
+    }
+
+    for (const modalElement of playfield.querySelectorAll(':scope > .modal')) {
+        document.body.append(modalElement);
+    }
+
+    const initialModalId = playfield.dataset.openModal;
+    if (initialModalId === undefined || initialModalId === '') {
+        return;
+    }
+
+    const initialModalElement = document.getElementById(initialModalId);
+    if (initialModalElement instanceof HTMLElement) {
+        bootstrap.Modal.getOrCreateInstance(initialModalElement).show();
+    }
+}
+
+initBoardPlayfield();

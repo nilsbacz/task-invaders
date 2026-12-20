@@ -12,6 +12,7 @@ final readonly class BoardDetailPageRenderer
 {
     public function __construct(
         private Environment $twig,
+        private BoardPlayfieldBuilder $boardPlayfieldBuilder,
         private BoardRowFormFactory $boardRowFormFactory,
         private TaskFormFactory $taskFormFactory,
         private TaskShootFormFactory $taskShootFormFactory,
@@ -30,6 +31,9 @@ final readonly class BoardDetailPageRenderer
                 'boards/show.html.twig',
                 [
                  'board'           => $board,
+                 'playfield'       => $this->boardPlayfieldBuilder->build($board),
+                 'initialEditMode' => $this->hasErrors($errors),
+                 'initialModalId'  => $this->initialModalId($errors),
                  'rowCreateForm'   => ($errors->rowCreateForm ?? $this->boardRowFormFactory->buildCreateForm($board))
                      ->createView(),
                  'rowDeleteForms'  => $this->boardRowFormFactory->buildDeleteFormViews($board),
@@ -58,5 +62,39 @@ final readonly class BoardDetailPageRenderer
             ),
             $statusCode
         );
+    }
+
+    private function hasErrors(BoardDetailFormErrors $errors): bool
+    {
+        return $errors->rowCreateForm !== null
+            || $errors->rowUpdateForm !== null
+            || $errors->taskCreateForm !== null
+            || $errors->taskUpdateForm !== null
+            || $errors->taskShootForm !== null;
+    }
+
+    private function initialModalId(BoardDetailFormErrors $errors): ?string
+    {
+        if ($errors->rowCreateForm !== null) {
+            return 'lane-create-modal';
+        }
+
+        if ($errors->rowUpdateId !== null) {
+            return 'lane-edit-' . $errors->rowUpdateId;
+        }
+
+        if ($errors->taskCreateRowId !== null) {
+            return 'task-create-' . $errors->taskCreateRowId;
+        }
+
+        if ($errors->taskUpdateId !== null) {
+            return 'task-detail-' . $errors->taskUpdateId;
+        }
+
+        if ($errors->taskShootId !== null) {
+            return 'task-detail-' . $errors->taskShootId;
+        }
+
+        return null;
     }
 }
