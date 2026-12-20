@@ -49,9 +49,16 @@ final readonly class BoardPlayfieldBuilder
      */
     private function buildLaneTasks(BoardRow $row, \DateTimeImmutable $now): array
     {
+        $activeTasks = $row->getActiveTasks();
+        $laneLifetimeMinutes = 0;
+        foreach ($activeTasks as $task) {
+            $laneLifetimeMinutes = max($laneLifetimeMinutes, $task->getReachesBaseIn());
+        }
+
+        $laneLifetimeSeconds = $this->minutesToSeconds($laneLifetimeMinutes);
         $tasks = [];
-        foreach ($row->getActiveTasks() as $task) {
-            $playfieldTask = $this->buildTask($task, $now);
+        foreach ($activeTasks as $task) {
+            $playfieldTask = $this->buildTask($task, $now, $laneLifetimeSeconds);
             if ($playfieldTask === null) {
                 continue;
             }
@@ -69,8 +76,11 @@ final readonly class BoardPlayfieldBuilder
         return $tasks;
     }
 
-    private function buildTask(Task $task, \DateTimeImmutable $now): ?BoardPlayfieldTask
-    {
+    private function buildTask(
+        Task $task,
+        \DateTimeImmutable $now,
+        int $laneLifetimeSeconds,
+    ): ?BoardPlayfieldTask {
         if ($now < $task->getSpawnDate()) {
             return null;
         }
@@ -82,10 +92,10 @@ final readonly class BoardPlayfieldBuilder
 
         $lifetimeSeconds = $this->minutesToSeconds($task->getReachesBaseIn());
         if ($task->getRiskLevel() === TaskRiskLevel::GREEN) {
-            return $this->buildGreenTask($task, $taskId, $now, $lifetimeSeconds);
+            return $this->buildGreenTask($task, $taskId, $now, $lifetimeSeconds, $laneLifetimeSeconds);
         }
 
-        return $this->buildPressureTask($task, $taskId, $now, $lifetimeSeconds);
+        return $this->buildPressureTask($task, $taskId, $now, $lifetimeSeconds, $laneLifetimeSeconds);
     }
 
     private function buildGreenTask(
@@ -93,6 +103,7 @@ final readonly class BoardPlayfieldBuilder
         int $taskId,
         \DateTimeImmutable $now,
         int $lifetimeSeconds,
+        int $laneLifetimeSeconds,
     ): ?BoardPlayfieldTask {
         $spawnDate = $task->getSpawnDate();
         $elapsedSeconds = $this->secondsBetween($spawnDate, $now);
@@ -117,7 +128,7 @@ final readonly class BoardPlayfieldBuilder
             $task->getRiskLevel(),
             BoardPlayfieldRiskState::GREEN,
             $task->hasShield(),
-            $this->topPercent($progressPercent),
+            $this->topPercent($this->secondsBetween($now, $baseReachedAt), $laneLifetimeSeconds),
             $progressPercent,
             $this->timeLabel($now, $baseReachedAt, false),
             $progressPercent >= 100 ? 'Cycle complete' : 'Moving',
@@ -132,6 +143,7 @@ final readonly class BoardPlayfieldBuilder
         int $taskId,
         \DateTimeImmutable $now,
         int $lifetimeSeconds,
+        int $laneLifetimeSeconds,
     ): BoardPlayfieldTask {
         $spawnDate = $task->getSpawnDate();
         $elapsedSeconds = $this->secondsBetween($spawnDate, $now);
@@ -157,7 +169,7 @@ final readonly class BoardPlayfieldBuilder
             $task->getRiskLevel(),
             $riskState,
             $task->hasShield(),
-            $this->topPercent($progressPercent),
+            $this->topPercent($this->secondsBetween($now, $baseReachedAt), $laneLifetimeSeconds),
             $progressPercent,
             $this->timeLabel($now, $baseReachedAt, $isAtBase),
             $this->statusLabel($riskState, $isAtBase, $blocksBoard),
@@ -249,11 +261,16 @@ final readonly class BoardPlayfieldBuilder
         return max(0, min(100, (int) floor(($elapsedSeconds / $lifetimeSeconds) * 100)));
     }
 
-    private function topPercent(int $progressPercent): int
+    private function topPercent(int $remainingSeconds, int $laneLifetimeSeconds): int
     {
-        $availableRange = self::BASELINE_BOTTOM_PERCENT - self::BASELINE_TOP_PERCENT;
+        if ($laneLifetimeSeconds === 0) {
+            return self::BASELINE_BOTTOM_PERCENT;
+        }
 
-        return self::BASELINE_TOP_PERCENT + (int) round($availableRange * ($progressPercent / 100));
+        $availableRange = self::BASELINE_BOTTOM_PERCENT - self::BASELINE_TOP_PERCENT;
+        $remainingFraction = min(1.0, $remainingSeconds / $laneLifetimeSeconds);
+
+        return self::BASELINE_TOP_PERCENT + (int) round($availableRange * (1 - $remainingFraction));
     }
 
     private function yellowHasEscalated(int $elapsedSeconds, int $lifetimeSeconds): bool

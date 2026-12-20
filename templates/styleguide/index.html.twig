@@ -172,6 +172,7 @@
         <div class="section-heading">
             <p class="eyebrow">Playfield</p>
             <h2>Lane and invader states</h2>
+            <p>Within each lane, tiles with less time remaining appear closer to the base.</p>
         </div>
         <div class="playfield-board" style="--lane-count: 3; min-height: 20rem;">
             <article class="playfield-lane">
@@ -184,11 +185,18 @@
                 <div class="playfield-lane__track">
                     <div class="playfield-lane__spawn" aria-hidden="true"></div>
                     <div class="playfield-lane__base" aria-hidden="true"></div>
-                    <div class="playfield-task-group" style="--task-y: 32%;">
+                    <div class="playfield-task-group" style="--task-y: 33%;">
                         <button class="task-invader task-invader--green" type="button" style="--task-x: 0;">
                             <span class="task-invader__dummy" aria-hidden="true"></span>
                             <span class="task-invader__title">Run</span>
                             <span class="task-invader__time">42m left</span>
+                        </button>
+                    </div>
+                    <div class="playfield-task-group" style="--task-y: 74%;">
+                        <button class="task-invader task-invader--yellow" type="button" style="--task-x: 0;">
+                            <span class="task-invader__dummy" aria-hidden="true"></span>
+                            <span class="task-invader__title">Stretch</span>
+                            <span class="task-invader__time">12m left</span>
                         </button>
                     </div>
                 </div>

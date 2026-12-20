@@ -52,11 +52,19 @@ final class BoardControllerTest extends AbstractDatabaseWebTestCase
         $task = new Task();
         $task->setTitle('Workout');
         $task->setRiskLevel(TaskRiskLevel::GREEN);
-        $task->setSpawnDate(new \DateTimeImmutable('2026-04-08T00:00:00+00:00'));
+        $spawnDate = new \DateTimeImmutable('-15 minutes');
+        $task->setSpawnDate($spawnDate);
         $task->setRespawnsIn(10);
         $task->setSpawnsEvery(20);
-        $task->setReachesBaseIn(30);
+        $task->setReachesBaseIn(48 * 60);
         $boardRow->addTask($task);
+
+        $run = new Task();
+        $run->setTitle('Running');
+        $run->setRiskLevel(TaskRiskLevel::YELLOW);
+        $run->setSpawnDate($spawnDate);
+        $run->setReachesBaseIn(24 * 60);
+        $boardRow->addTask($run);
 
         $this->entityManager->flush();
 
@@ -69,6 +77,8 @@ final class BoardControllerTest extends AbstractDatabaseWebTestCase
         self::assertSelectorExists('[data-board-playfield]');
         self::assertSelectorTextContains('main', 'Sports');
         self::assertSelectorTextContains('main', 'Workout');
+        self::assertSelectorTextContains('.playfield-task-group[style="--task-y: 8%;"]', 'Workout');
+        self::assertSelectorTextContains('.playfield-task-group[style="--task-y: 49%;"]', 'Running');
         self::assertSelectorExists('form[name="board_row_create"]');
         self::assertSelectorExists(sprintf('form[name="task_create_%d"]', $boardRow->getId()));
         self::assertSelectorExists(sprintf('form[name="task_%d"]', $task->getId()));

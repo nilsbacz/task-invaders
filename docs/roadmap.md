@@ -1,11 +1,14 @@
 # Roadmap
 
+_Bold items are features needed for the MVP._
+
 ## Basic Frontend Design
 
 - [x] Style/script assets
 - [x] First stylesheet
-- [ ] Breadcrumbs
-- [ ] Lane structure setup view
+- [x] Breadcrumbs
+- [ ] Lane structure setup view - dedicated view for board setup instead of board detail page
+- [ ] **Explain the most important and complicated features: speed factor, risk levels, shield etc.** -> Explanation should be categorized into: How it works, what the idea of it is and an example
 
 ## Preset Editor
 
@@ -19,11 +22,11 @@
 
 ## Boards
 
-- [ ] Make it pretty
+- [x] Make it pretty
 - [ ] Make it account specific
 - [ ] Selectable presets
-- [ ] Replace board detail page with the playfield view
-- [ ] Keep setup/editing available without dominating the board page
+- [x] Replace board detail page with the playfield view
+- [x] Keep setup/editing available without dominating the board page
 
 ## Board Functionality
 
@@ -37,15 +40,15 @@
 ## Game Mechanics
 
 - [ ] Define task instance model
-- [ ] Calculate invader position from spawn time and base time
-- [ ] Enforce shield blocking rules
-- [ ] Define green base behavior: respawn without interrupting the board
-- [ ] Define yellow base behavior: strong highlight at the base
-- [ ] Escalate yellow tasks to red behavior after 10% extra lifetime at the base
-- [ ] Reset escalated yellow tasks back to yellow behavior after completion
-- [ ] Define red base behavior: blocking focus state until completion
-- [ ] Implement red focus order: earliest base reach first, exact tie newest task first
-- [ ] Immediately show the next waiting red task after the focused task is completed
+- [x] Calculate invader position from spawn time and base time
+- [ ] **Enforce shield blocking rules** -> tasks that block other tasks cannot be next to each other
+- [x] Define green base behavior: respawn without interrupting the board
+- [x] Define yellow base behavior: strong highlight at the base
+- [x] Escalate yellow tasks to red behavior after 10% extra lifetime at the base
+- [ ] **Reset escalated yellow tasks back to yellow behavior after completion**
+- [x] Define red base behavior: blocking focus state until completion
+- [x] Implement red focus order: earliest base reach first, exact tie newest task first
+- [x] Immediately show the next waiting red task after the focused task is completed
 - [ ] Track completed shots/task completions
 - [ ] Preserve completion history instead of deleting completed tasks
 
@@ -66,30 +69,33 @@
 
 ## Task Details
 
-- [ ] Add task descriptions
+- [ ] **Add task descriptions**
 - [ ] Support checklist-style task instructions
-- [ ] Show risk level visually
-- [ ] Show shield state visually
+- [x] Show risk level visually
+- [ ] **Show shield state visually** -> The shield should be very visible and look like a halo around the task
 - [ ] Show next spawn/base timing
-- [ ] Open task details/editing from a playfield task tile
+- [x] Open task details/editing from a playfield task tile
+- [ ] **Tasks move in real time**
+- [ ] **Task completion time shows in readable format**
 
 ## Board Experience
 
-- [ ] Render tasks as invaders
-- [ ] Render lanes as vertical playfield columns
-- [ ] Show base/progress per lane
-- [ ] Position tasks by elapsed spawn-to-base percentage
+- [x] Render tasks as invaders
+- [x] Render lanes as vertical playfield columns
+- [x] Show base/progress per lane
+- [x] Position tasks by elapsed spawn-to-base percentage
 - [ ] Show blocked tasks behind shielded tasks
 - [ ] Add compact board header with breadcrumb, title, expandable description, and add-lane action
 - [ ] Show upcoming tasks per lane
 - [ ] Make upcoming task sections hideable per lane
-- [ ] Render risk level through task tile borders
-- [ ] Render shield state through an additional tile marker or border
-- [ ] Handle overlapping tasks in the same lane
-- [ ] Add popup/detail widget for overlapped task stacks
-- [ ] Add red-task focus state that hides the rest of the board
-- [ ] Add empty states for lanes and boards
+- [x] Render risk level through task tile borders
+- [x] Render shield state through an additional tile marker or border
+- [x] Handle overlapping tasks in the same lane
+- [x] Add popup/detail widget for overlapped task stacks
+- [x] Add red-task focus state that hides the rest of the board
+- [x] Add empty states for lanes and boards
 - [ ] Add confirmation for destructive actions
+- [ ] Use history to show notifications (i.e. missed green and yellow tasks, escalated tasks)
 
 ## Task Overview
 
@@ -101,7 +107,7 @@
 
 ## Wording And Language
 
-- [ ] Implement casual English wording
+- [ ] **Implement casual English wording** -> This milestone implies not only that casual English is implemented, but also that the other wordings can be implemented into the existing structure.
 - [ ] Implement gamified English wording
 - [ ] Implement casual German wording
 - [ ] Implement gamified German wording
@@ -116,7 +122,7 @@
 
 ## Deployment
 
-- [ ] First prototype hosted on Raspberry Pi
+- [ ] **First prototype hosted on Raspberry Pi**
 - [ ] Viewable on `https://nilsbaczynski.de/`
 - [ ] Figure out deployment
 
@@ -124,8 +130,8 @@
 
 - [ ] Add fixture command for local demo data
 - [ ] Add development-only fast-forward time feature
-- [ ] Document local development commands
-- [ ] Add CI status notes to README
+- [x] Document local development commands
+- [x] Add CI status notes to README
 - [ ] Add roadmap/vision links to README
 
 ## Data Safety
