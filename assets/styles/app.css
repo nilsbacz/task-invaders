@@ -755,7 +755,7 @@ button {
 
 @media (prefers-reduced-motion: no-preference) {
     .playfield-task-group {
-        &[data-playfield-position] {
+        &[data-playfield-position]:not([data-motion-paused]) {
             transition: top 1s linear;
         }
     }

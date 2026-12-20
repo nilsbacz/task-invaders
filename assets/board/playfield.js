@@ -1,5 +1,6 @@
 import { startPlayfieldUpdates } from './live-updates.js';
 import { createPlayfieldModals } from './playfield-modals.js';
+import { playfieldGroupAt, updateTaskMotion } from './task-motion.js';
 
 export function initBoardPlayfield(buttonHover) {
     const playfield = document.querySelector('[data-board-playfield]');
@@ -17,6 +18,7 @@ export function initBoardPlayfield(buttonHover) {
     const modals = createPlayfieldModals(content, renderLatestSnapshot);
     modals.mount();
     let isEditing = false;
+    let hoveredGroup = null;
     let latestSnapshot = null;
 
     function replaceContent(html, layout) {
@@ -44,18 +46,16 @@ export function initBoardPlayfield(buttonHover) {
     }
 
     function renderLatestSnapshot() {
-        if (latestSnapshot?.html !== undefined && !modals.isOpen) {
+        const pauseAll = isEditing || modals.isOpen;
+        if (latestSnapshot?.html !== undefined && !pauseAll && hoveredGroup === null) {
             if (latestSnapshot.layout !== content.dataset.layout) {
                 replaceContent(latestSnapshot.html, latestSnapshot.layout);
             }
             delete latestSnapshot.html;
         }
 
-        if (latestSnapshot?.layout === content.dataset.layout) {
-            content.querySelectorAll('[data-playfield-position]').forEach((group, index) => {
-                group.style.setProperty('--task-y', `${latestSnapshot.positions[index]}%`);
-            });
-        }
+        const positions = latestSnapshot?.layout === content.dataset.layout ? latestSnapshot.positions : undefined;
+        updateTaskMotion(content, positions, pauseAll, hoveredGroup);
     }
 
     function receiveSnapshot(snapshot) {
@@ -84,7 +84,29 @@ export function initBoardPlayfield(buttonHover) {
         for (const toggle of editToggles) {
             toggle.setAttribute('aria-pressed', String(enabled));
         }
+
+        renderLatestSnapshot();
     }
+
+    function setHoveredGroup(target) {
+        const nextGroup = playfieldGroupAt(target, content);
+        if (nextGroup !== hoveredGroup) {
+            hoveredGroup = nextGroup;
+            renderLatestSnapshot();
+        }
+    }
+
+    content.addEventListener('pointerover', (event) => {
+        if (event.pointerType !== 'touch') {
+            setHoveredGroup(event.target);
+        }
+    });
+    content.addEventListener('pointerout', (event) => {
+        if (event.pointerType !== 'touch') {
+            setHoveredGroup(event.relatedTarget);
+        }
+    });
+    content.addEventListener('pointercancel', () => setHoveredGroup(null));
 
     for (const toggle of editToggles) {
         toggle.addEventListener('click', () => setEditMode(!isEditing));
